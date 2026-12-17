@@ -299,7 +299,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
         continue;
       }
 
-      factory.addResourceFunctionType(operation.operationName, operation.namespace, operation.apiVersion, response, request);
+      factory.addResourceFunctionType(operation.operationName, operation.resourceType, operation.apiVersion, response, request);
     }
 
     return factory.types;

@@ -38,6 +38,28 @@ export function getTypeSegmentsFromPath(path: string): string[] | undefined {
   return typeSegments.length > 0 ? typeSegments : undefined;
 }
 
+export function getActionTypeSegmentsFromPath(path: string): string[] {
+  const segments = path.split("/").filter(Boolean);
+  let providerIndex = -1;
+  for (let i = segments.length - 1; i >= 0; i--) {
+    if (segments[i].toLowerCase() === "providers") {
+      providerIndex = i;
+      break;
+    }
+  }
+  if (providerIndex < 0 || providerIndex + 3 >= segments.length) {
+    return [];
+  }
+
+  // Exclude the provider namespace (providerIndex + 1) and the trailing action segment.
+  const parentPath = segments.slice(providerIndex + 2, -1);
+  if (parentPath.length === 0 || parentPath.length % 2 !== 0) {
+    return [];
+  }
+
+  return parentPath.filter((_, index) => index % 2 === 0);
+}
+
 /**
  * Determine scope from an HTTP path by analyzing the path prefix.
  */

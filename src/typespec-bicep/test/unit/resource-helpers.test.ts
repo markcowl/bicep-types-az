@@ -7,6 +7,7 @@ import type { Enum, Type } from "@typespec/compiler";
 import type { ArmResourceDetails } from "@azure-tools/typespec-azure-resource-manager";
 import type { ArmResourceKind } from "@azure-tools/typespec-azure-resource-manager";
 import {
+  getActionTypeSegmentsFromPath,
   getDefaultScopeFromKind,
   getFullyQualifiedType,
   getResolvedTypeSegments,
@@ -164,6 +165,15 @@ describe("resource path helpers", () => {
     ["/invalid/path", undefined],
   ])("extracts type segments from %s", (path, expectedSegments) => {
     expect(getTypeSegmentsFromPath(path)).toEqual(expectedSegments);
+  });
+
+  it.each([
+    ["/subscriptions/{subscriptionId}/providers/Microsoft.Fabric/checkNameAvailability", []],
+    ["/subscriptions/{subscriptionId}/providers/Microsoft.Fabric/locations/{location}/checkNameAvailability", ["locations"]],
+    ["/providers/Microsoft.Management/managementGroups/{mgId}/providers/Microsoft.Fabric/locations/{location}/checkNameAvailability", ["locations"]],
+    ["/invalid/path", []],
+  ])("extracts action parent type segments from %s", (path, expectedSegments) => {
+    expect(getActionTypeSegmentsFromPath(path)).toEqual(expectedSegments);
   });
 
   it.each([

@@ -8,7 +8,7 @@ import { getArmResource, getPublicResourceKind, getResourceOperation, resolveArm
   isSingletonResource, getSingletonResourceKey, getArmResourceOperationData } from "@azure-tools/typespec-azure-resource-manager";
 import { getHttpService, getHttpOperation, HttpOperation } from "@typespec/http";
 import { BicepEmitterOptions, $lib } from "./lib.js";
-import { expandParameterizedSegments, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
+import { expandParameterizedSegments, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
   getScopeFromPath, getTypeSegmentsFromPath, isResourceInstancePath } from "./resource-helpers.js";
 
 /**
@@ -52,6 +52,7 @@ export interface ResourceActionDefinition {
 export interface ProviderOperationDefinition {
   operationName: string;
   namespace: string;
+  resourceType: string;
   apiVersion: string;
   requestModel?: Model;
   responseType?: Type;
@@ -245,15 +246,24 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
 
     const provider = getOrCreateProvider(providers, operationNamespace, apiVersion);
     const operationName = operation.name;
+    const typeSegments = getActionTypeSegmentsFromPath(operation.httpOperation.path);
+    const resourceType = [operationNamespace, ...typeSegments].join("/");
 
     // Avoid duplicates
-    if (provider.providerOperations.some((op) => op.operationName.toLowerCase() === operationName.toLowerCase())) {
+    if (
+      provider.providerOperations.some(
+        (op) =>
+          op.resourceType.toLowerCase() === resourceType.toLowerCase() &&
+          op.operationName.toLowerCase() === operationName.toLowerCase(),
+      )
+    ) {
       return;
     }
 
     provider.providerOperations.push({
       operationName,
       namespace: operationNamespace,
+      resourceType,
       apiVersion,
       requestModel: getOperationRequestModel(operation),
       responseType: getOperationResponseType(operation),
