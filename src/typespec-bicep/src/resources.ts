@@ -566,9 +566,6 @@ function getApiVersion(ns: Namespace | undefined): string | undefined {
 }
 
 /**
- * Get the 'name' property on a resource model.
- */
-/**
  * Get the response body type from the first successful ARM operation response.
  */
 function getOperationResponseType(action: { httpOperation: HttpOperation }): Type | undefined {
