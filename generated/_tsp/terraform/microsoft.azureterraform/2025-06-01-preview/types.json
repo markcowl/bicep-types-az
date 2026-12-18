@@ -1,0 +1,487 @@
+[
+  {
+    "$type": "DiscriminatedObjectType",
+    "name": "BaseExportModel",
+    "discriminator": "type",
+    "baseProperties": {
+      "targetProvider": {
+        "type": {
+          "$ref": "#/4"
+        },
+        "flags": 0,
+        "description": "The target Azure Terraform provider. Defaults to `azurerm`."
+      },
+      "fullProperties": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Whether to output all non-computed properties in the generated Terraform configuration. If set to `false` empty-valued properties will be omitted from the configuration. Defaults to `true`."
+      },
+      "maskSensitive": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Mask sensitive attributes in the Terraform configuration. Defaults to `true`."
+      },
+      "excludeAzureResource": {
+        "type": {
+          "$ref": "#/6"
+        },
+        "flags": 0,
+        "description": "Excludes specified Azure Resource Ids. Case-insensitive Azure Resource ID regular expression. Example: `[\"/subscriptions/[0-9a-f-]+/resourceGroups/my-rg.*\"]`."
+      },
+      "excludeTerraformResource": {
+        "type": {
+          "$ref": "#/7"
+        },
+        "flags": 0,
+        "description": "Excludes specified Terraform resource types. Example: `[\"azurerm_virtual_network\"]`."
+      }
+    },
+    "elements": {
+      "ExportQuery": {
+        "$ref": "#/8"
+      },
+      "ExportResource": {
+        "$ref": "#/21"
+      },
+      "ExportResourceGroup": {
+        "$ref": "#/29"
+      }
+    }
+  },
+  {
+    "$type": "StringType"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azurerm"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azapi"
+  },
+  {
+    "$type": "UnionType",
+    "elements": [
+      {
+        "$ref": "#/1"
+      },
+      {
+        "$ref": "#/2"
+      },
+      {
+        "$ref": "#/3"
+      }
+    ]
+  },
+  {
+    "$type": "BooleanType"
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "ObjectType",
+    "name": "ExportQuery",
+    "properties": {
+      "type": {
+        "type": {
+          "$ref": "#/20"
+        },
+        "flags": 1,
+        "description": "Has to be `ExportQuery` to distinguish from other types."
+      },
+      "targetProvider": {
+        "type": {
+          "$ref": "#/12"
+        },
+        "flags": 0,
+        "description": "The target Azure Terraform provider. Defaults to `azurerm`."
+      },
+      "fullProperties": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Whether to output all non-computed properties in the generated Terraform configuration. If set to `false` empty-valued properties will be omitted from the configuration. Defaults to `true`."
+      },
+      "maskSensitive": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Mask sensitive attributes in the Terraform configuration. Defaults to `true`."
+      },
+      "excludeAzureResource": {
+        "type": {
+          "$ref": "#/13"
+        },
+        "flags": 0,
+        "description": "Excludes specified Azure Resource Ids. Case-insensitive Azure Resource ID regular expression. Example: `[\"/subscriptions/[0-9a-f-]+/resourceGroups/my-rg.*\"]`."
+      },
+      "excludeTerraformResource": {
+        "type": {
+          "$ref": "#/14"
+        },
+        "flags": 0,
+        "description": "Excludes specified Terraform resource types. Example: `[\"azurerm_virtual_network\"]`."
+      },
+      "query": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 1,
+        "description": "The ARG where predicate. Multiple predicates can be combined using `and` operator. Example: `resourceGroup =~ \"my-rg\" and type =~ \"microsoft.network/virtualnetworks\"`. The default ARG table is `Resources`, use 'table' property to query a different table."
+      },
+      "namePattern": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 0,
+        "description": "The id prefix for the exported Terraform resources. Defaults to `res-`."
+      },
+      "recursive": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Recursively includes child resources. Defaults to `false`."
+      },
+      "table": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 0,
+        "description": "The ARG table name. Defaults to 'Resources'."
+      },
+      "authorizationScopeFilter": {
+        "type": {
+          "$ref": "#/19"
+        },
+        "flags": 0,
+        "description": "The ARG Scope Filter parameter."
+      }
+    }
+  },
+  {
+    "$type": "AnyType"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azurerm"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azapi"
+  },
+  {
+    "$type": "UnionType",
+    "elements": [
+      {
+        "$ref": "#/1"
+      },
+      {
+        "$ref": "#/10"
+      },
+      {
+        "$ref": "#/11"
+      }
+    ]
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "AtScopeAndBelow"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "AtScopeAndAbove"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "AtScopeAboveAndBelow"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "AtScopeExact"
+  },
+  {
+    "$type": "UnionType",
+    "elements": [
+      {
+        "$ref": "#/1"
+      },
+      {
+        "$ref": "#/15"
+      },
+      {
+        "$ref": "#/16"
+      },
+      {
+        "$ref": "#/17"
+      },
+      {
+        "$ref": "#/18"
+      }
+    ]
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "ExportQuery"
+  },
+  {
+    "$type": "ObjectType",
+    "name": "ExportResource",
+    "properties": {
+      "type": {
+        "type": {
+          "$ref": "#/28"
+        },
+        "flags": 1,
+        "description": "Has to be `ExportResource` to distinguish from other types."
+      },
+      "targetProvider": {
+        "type": {
+          "$ref": "#/24"
+        },
+        "flags": 0,
+        "description": "The target Azure Terraform provider. Defaults to `azurerm`."
+      },
+      "fullProperties": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Whether to output all non-computed properties in the generated Terraform configuration. If set to `false` empty-valued properties will be omitted from the configuration. Defaults to `true`."
+      },
+      "maskSensitive": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Mask sensitive attributes in the Terraform configuration. Defaults to `true`."
+      },
+      "excludeAzureResource": {
+        "type": {
+          "$ref": "#/25"
+        },
+        "flags": 0,
+        "description": "Excludes specified Azure Resource Ids. Case-insensitive Azure Resource ID regular expression. Example: `[\"/subscriptions/[0-9a-f-]+/resourceGroups/my-rg.*\"]`."
+      },
+      "excludeTerraformResource": {
+        "type": {
+          "$ref": "#/26"
+        },
+        "flags": 0,
+        "description": "Excludes specified Terraform resource types. Example: `[\"azurerm_virtual_network\"]`."
+      },
+      "resourceIds": {
+        "type": {
+          "$ref": "#/27"
+        },
+        "flags": 1,
+        "description": "The id(s) of the resource to be exported. Example: `[\"/subscriptions/12345678-1234-1234-1234-1234567890ab/resourceGroups/my-rg\"]."
+      },
+      "resourceName": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 0,
+        "description": "The Terraform id of the exported resource. Only effective when `resourceIds` contains only one item. Defaults to `res-0`."
+      },
+      "resourceType": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 0,
+        "description": "The Terraform resource type to map to. Only effective when `resourceIds` has one item. Example: `azurerm_virtual_network`. Automatic type mapping will be performed if not provided."
+      },
+      "namePattern": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 0,
+        "description": "The id prefix for the exported Terraform resources. Defaults to `res-`."
+      }
+    }
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azurerm"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azapi"
+  },
+  {
+    "$type": "UnionType",
+    "elements": [
+      {
+        "$ref": "#/1"
+      },
+      {
+        "$ref": "#/22"
+      },
+      {
+        "$ref": "#/23"
+      }
+    ]
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "ExportResource"
+  },
+  {
+    "$type": "ObjectType",
+    "name": "ExportResourceGroup",
+    "properties": {
+      "type": {
+        "type": {
+          "$ref": "#/35"
+        },
+        "flags": 1,
+        "description": "Has to be `ExportResourceGroup` to distinguish from other types."
+      },
+      "targetProvider": {
+        "type": {
+          "$ref": "#/32"
+        },
+        "flags": 0,
+        "description": "The target Azure Terraform provider. Defaults to `azurerm`."
+      },
+      "fullProperties": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Whether to output all non-computed properties in the generated Terraform configuration. If set to `false` empty-valued properties will be omitted from the configuration. Defaults to `true`."
+      },
+      "maskSensitive": {
+        "type": {
+          "$ref": "#/5"
+        },
+        "flags": 0,
+        "description": "Mask sensitive attributes in the Terraform configuration. Defaults to `true`."
+      },
+      "excludeAzureResource": {
+        "type": {
+          "$ref": "#/33"
+        },
+        "flags": 0,
+        "description": "Excludes specified Azure Resource Ids. Case-insensitive Azure Resource ID regular expression. Example: `[\"/subscriptions/[0-9a-f-]+/resourceGroups/my-rg.*\"]`."
+      },
+      "excludeTerraformResource": {
+        "type": {
+          "$ref": "#/34"
+        },
+        "flags": 0,
+        "description": "Excludes specified Terraform resource types. Example: `[\"azurerm_virtual_network\"]`."
+      },
+      "resourceGroupName": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 1,
+        "description": "The name of the resource group to be exported."
+      },
+      "namePattern": {
+        "type": {
+          "$ref": "#/1"
+        },
+        "flags": 0,
+        "description": "The id prefix for the exported Terraform resources. Defaults to `res-`."
+      }
+    }
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azurerm"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "azapi"
+  },
+  {
+    "$type": "UnionType",
+    "elements": [
+      {
+        "$ref": "#/1"
+      },
+      {
+        "$ref": "#/30"
+      },
+      {
+        "$ref": "#/31"
+      }
+    ]
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/1"
+    }
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "ExportResourceGroup"
+  },
+  {
+    "$type": "ResourceFunctionType",
+    "name": "exportTerraform",
+    "resourceType": "Microsoft.AzureTerraform",
+    "apiVersion": "2025-06-01-preview",
+    "output": {
+      "$ref": "#/9"
+    },
+    "input": {
+      "$ref": "#/0"
+    }
+  }
+]

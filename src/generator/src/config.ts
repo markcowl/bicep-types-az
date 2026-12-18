@@ -23,6 +23,15 @@ const config: GeneratorConfig = {
     orbitalplanetarycomputer: true,
     powerbidedicated: true,
     resourceconnector: true,
+    storagecache: true,
+    storagediscovery: true,
+    storagesync: true,
+    support: true,
+    terraform: true,
+    verifiedid: true,
+    webpubsub: true,
+    widget: true,
+    windows365: true,
   }
 }
 
