@@ -193,6 +193,10 @@ export function getProviderDefinitions(provider: Provider, context: ResolveOptio
     return namespace;
   }
 
+  function hasCasingOverride(namespace: string): boolean {
+    return Object.keys(options["namespace-casing"] ?? {}).some((key) => key.toLowerCase() === namespace.toLowerCase());
+  }
+
   function drop(type: string, path: string, reason: string, target: Type) {
     plan.push({ kind: "dropped-resource", type, path, reason });
     report({ code: "resource-filtered", target, format: { type, path, reason } });
@@ -287,12 +291,18 @@ export function getProviderDefinitions(provider: Provider, context: ResolveOptio
       writableScopes |= getScopeFromPath(operation.path);
     }
 
-    for (const typeSegments of typeSegmentSets) {
-      const fullType = `${namespace}/${typeSegments.join("/")}`;
+    // autorest takes the namespace and type segment casing from the operation path.
+    const route = puts[0] ?? reads[0];
+    const routing = route ? (parseProviderPath(route.path)?.routingSegments ?? []) : [];
+    const routeTypes = routing.slice(1).filter((_, index) => index % 2 === 0);
+    const routeCasedNamespace = routing[0]?.toLowerCase() === namespace.toLowerCase() && !hasCasingOverride(namespace) ? routing[0] : namespace;
+    for (const declaredSegments of typeSegmentSets) {
+      const typeSegments = declaredSegments.map((segment, index) => (routeTypes[index]?.toLowerCase() === segment.toLowerCase() ? routeTypes[index] : segment));
+      const fullType = `${routeCasedNamespace}/${typeSegments.join("/")}`;
       candidates.push({
         typeKey: fullType.toLowerCase(),
         definition: {
-          descriptor: { namespace, typeSegments, apiVersion, readableScopes, writableScopes, constantName },
+          descriptor: { namespace: routeCasedNamespace, typeSegments, apiVersion, readableScopes, writableScopes, constantName },
           putModel: puts.length > 0 ? getRequestModel(puts[0]) : undefined,
           getModel,
           nameProperty: getNameParameter([...puts, ...reads]) ?? resource.type.properties.get("name") ?? getModel?.properties.get("name"),
