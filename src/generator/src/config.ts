@@ -23,6 +23,16 @@ const config: GeneratorConfig = {
     orbitalplanetarycomputer: true,
     powerbidedicated: true,
     resourceconnector: true,
+    newrelic: true,
+    nginx: true,
+    notificationhubs: true,
+    onlineexperimentation: true,
+    paloaltonetworks: true,
+    peering: true,
+    playwrighttesting: true,
+    powerplatform: true,
+    professionalservice: true,
+    programenrollment: true,
   }
 }
 
