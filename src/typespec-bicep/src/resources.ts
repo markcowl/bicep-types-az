@@ -3,7 +3,7 @@
 
 import { EmitContext, getNamespaceFullName, Model, ModelProperty, Namespace, navigateTypesInNamespace, Operation, Program, Type } from "@typespec/compiler";
 import { ScopeType } from "@azure/bicep-types";
-import { getArmResource, getPublicResourceKind, getResourceOperation, resolveArmResourceOperations,
+import { getArmProviderNamespace, getArmResource, getPublicResourceKind, resolveArmResourceOperations,
   resolveResourceOperations, ArmResourceDetails, ResolvedResource,
   isSingletonResource, getSingletonResourceKey, getArmResourceOperationData } from "@azure-tools/typespec-azure-resource-manager";
 import { getHttpService, getHttpOperation, HttpOperation } from "@typespec/http";
@@ -115,11 +115,7 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
   const [httpService, diagnostics] = getHttpService(program, serviceNamespace);
   program.reportDiagnostics(diagnostics);
   const providerOperations = httpService.operations
-    .filter((operation) => !getArmResourceOperationData(program, operation.operation))
-    .flatMap((operation) => {
-      const resourceOperation = getResourceOperation(program, operation.operation);
-      return resourceOperation ? [resourceOperation] : [];
-    });
+    .filter((operation) => !getArmResourceOperationData(program, operation.operation));
   const { customResourceRoutes, httpResourceScopes, httpResourcePutModels } = getHttpResourceMetadata(httpService.operations);
 
   /** Discover a single ARM resource's type(s) and record them on its provider. */
@@ -228,13 +224,14 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
   }
 
   /** Record a top-level provider operation (e.g. checkNameAvailability) on its provider. */
-  function processProviderOperation(operation: (typeof providerOperations)[number]): void {
-    if (operation.httpOperation.verb !== "post") {
+  function processProviderOperation(httpOperation: HttpOperation): void {
+    if (httpOperation.verb !== "post") {
       return;
     }
 
-    const operationNs = operation.operation.namespace;
-    if (!operationNs) {
+    const operation = httpOperation.operation;
+    const operationNs = operation.namespace;
+    if (!operationNs || (!operation.interface && !getArmProviderNamespace(program, operationNs))) {
       return;
     }
     const operationNamespace = getNamespaceFullName(operationNs);
@@ -246,7 +243,7 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
 
     const provider = getOrCreateProvider(providers, operationNamespace, apiVersion);
     const operationName = operation.name;
-    const typeSegments = getActionTypeSegmentsFromPath(operation.httpOperation.path);
+    const typeSegments = getActionTypeSegmentsFromPath(httpOperation.path);
     const resourceType = [operationNamespace, ...typeSegments].join("/");
 
     // Avoid duplicates
@@ -265,8 +262,8 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
       namespace: operationNamespace,
       resourceType,
       apiVersion,
-      requestModel: getOperationRequestModel(operation),
-      responseType: getOperationResponseType(operation),
+      requestModel: getOperationRequestModel({ httpOperation }),
+      responseType: getOperationResponseType({ httpOperation }),
     });
   }
 

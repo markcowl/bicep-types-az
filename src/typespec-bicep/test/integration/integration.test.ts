@@ -44,7 +44,13 @@ describe("API versioning", () => {
         expect(markdown).not.toContain(isCurrent ? "listOldKeys" : "listKeys");
         expect(markdown).toContain(`**${isCurrent ? "newKey" : "oldKey"}**: string`);
         expect(markdown).not.toContain(`**${isCurrent ? "oldKey" : "newKey"}**`);
-        expect(markdown.includes("checkNameAvailability")).toBe(isCurrent);
+        const providerAction = types.find(type =>
+          type.type === TypeBaseKind.ResourceFunctionType && type.name === "checkNameAvailability");
+        if (isCurrent) {
+          expect(providerAction).toMatchObject({ resourceType: "Test.Versioning", apiVersion: version });
+        } else {
+          expect(providerAction).toBeUndefined();
+        }
       }
     } finally {
       await rm(outputDir, { recursive: true, force: true });

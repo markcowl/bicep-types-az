@@ -84,12 +84,11 @@ interface OldAccounts {
   createOrUpdate is ArmResourceCreateOrReplaceSync<OldAccount>;
 }
 
-interface ProviderActions {
-  @added(ApiVersions.current)
-  checkNameAvailability is ArmProviderActionSync<
-    Request = Keys,
-    Response = Keys,
-    Scope = SubscriptionActionScope,
-    Parameters = {}
-  >;
-}
+@added(ApiVersions.current)
+@autoRoute
+op checkNameAvailability is ArmProviderActionSync<
+  Request = Keys,
+  Response = Keys,
+  Scope = SubscriptionActionScope,
+  Parameters = {}
+>;
