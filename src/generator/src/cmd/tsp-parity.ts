@@ -46,7 +46,8 @@ function listFiles(dir: string, name: string): string[] {
 
 /** Stage the emitter inside the specs checkout so it shares the checkout's compiler and ARM library instances. */
 function stageEmitter(specsDir: string, emitterDir: string) {
-  const stage = path.join(specsDir, '.bicep-emitter-stage');
+  // Unique per run so concurrent runs against one checkout don't remove each other's stage.
+  const stage = path.join(specsDir, `.bicep-emitter-stage-${process.pid}`);
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   cpSync(path.join(emitterDir, 'dist'), path.join(stage, 'dist'), { recursive: true });
@@ -135,9 +136,16 @@ const findings = JSON.parse(readFileSync(args.correlation, 'utf8')) as { folders
 const wanted = args.folders ? new Set(args.folders.split(',')) : undefined;
 const entries = findings.folders.filter(f => f.comparedVersions?.length && f.projects?.length && (!wanted || wanted.has(f.folder)));
 mkdirSync(args['out-dir'], { recursive: true });
-const stage = stageEmitter(specsDir, path.resolve(args['emitter-dir']));
-writeFileSync(path.join(stage, 'none.yaml'), 'emit: []\n');
+const stage = args.reuse ? '' : stageEmitter(specsDir, path.resolve(args['emitter-dir']));
+if (stage) {
+  writeFileSync(path.join(stage, 'none.yaml'), 'emit: []\n');
+  process.on('exit', () => rmSync(stage, { recursive: true, force: true }));
+}
 const results: FolderResult[] = [];
+const writeResults = () => {
+  writeFileSync(path.join(args['out-dir'], 'parity.json'), JSON.stringify({ fallbacks: args.fallbacks, results }, null, 2));
+  writeFileSync(path.join(args['out-dir'], 'parity.md'), summarize(results));
+};
 for (const [i, entry] of entries.entries()) {
   const started = Date.now();
   try {
@@ -146,9 +154,7 @@ for (const [i, entry] of entries.entries()) {
     results.push({ folder: entry.folder, versions: entry.comparedVersions, projects: entry.projects.map(p => p.dir), error: String(err), emitted: 0, compared: 0, changes: [] });
   }
   const r = results[results.length - 1];
+  writeResults();
   console.log(`[${i + 1}/${entries.length}] ${entry.folder}: ${r.error ? 'error' : `${r.compared} compared, ${r.changes.length} changes`} (${Math.round((Date.now() - started) / 1000)}s)`);
 }
-writeFileSync(path.join(args['out-dir'], 'parity.json'), JSON.stringify({ fallbacks: args.fallbacks, results }, null, 2));
-writeFileSync(path.join(args['out-dir'], 'parity.md'), summarize(results));
-rmSync(stage, { recursive: true, force: true });
 console.log(`Wrote ${path.join(args['out-dir'], 'parity.md')}`);
