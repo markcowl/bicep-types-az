@@ -23,6 +23,13 @@ const config: GeneratorConfig = {
     orbitalplanetarycomputer: true,
     powerbidedicated: true,
     resourceconnector: true,
+    computelimit: true,
+    computeschedule: true,
+    confidentialledger: true,
+    connectedcache: true,
+    dashboard: true,
+    databasefleetmanager: true,
+    databricks: true,
   }
 }
 
