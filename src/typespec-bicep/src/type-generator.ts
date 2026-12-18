@@ -5,6 +5,7 @@ import { Enum, getDiscriminatedUnionFromInheritance, getDiscriminator, getDoc, g
   getMaxValue, getMinItems, getMinLength, getMinValue, getPattern, getVisibilityForClass, IntrinsicType, isSecret, Model, ModelProperty,
   NoTarget, Program, Scalar, Type, Union } from "@typespec/compiler";
 import { BicepType, DiscriminatedObjectType, ObjectTypeProperty, ObjectTypePropertyFlags, TypeBaseKind, TypeFactory, TypeReference } from "@azure/bicep-types";
+import { isPathParam } from "@typespec/http";
 import { ProviderDefinition, ResourceDefinition, ResourceDescriptor } from "./resources.js";
 import { getFullyQualifiedType } from "./resource-helpers.js";
 import { $lib } from "./lib.js";
@@ -99,6 +100,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
   const factory = new TypeFactory();
   const modelDefinitions = new Map<Model, Map<Model, TypeReference>>();
   const mergedModelNames = new Map<Model, Map<Model, string>>();
+  const discriminatedElements = new Map<Model, Map<Model, TypeReference>>();
   const modelNames = new Map<Model, string>();
   const usedModelNames = new Set<string>();
   let anonymousModelCount = 0;
@@ -303,7 +305,9 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       return factory.addArrayType(itemType ?? factory.addAnyType(), getMinItems(program, prop), getMaxItems(program, prop));
     }
 
-    if (baseType.kind === "Scalar" && getEncode(program, prop)?.encoding === "unixTimestamp") {
+    // A numeric wire encoding (unixTimestamp, duration in seconds) is a number in swagger.
+    const encode = baseType.kind === "Scalar" ? getEncode(program, prop) : undefined;
+    if (encode && ["integer", "float"].includes(getScalarBaseKind(encode.type) ?? "")) {
       return factory.addIntegerType();
     }
 
@@ -378,6 +382,11 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       const ref = factory.addObjectType(modelName || "Record", {}, additionalProps, isSecret(program, model) || undefined);
       cacheModelDefinition(model, getModel, ref);
       return ref;
+    }
+
+    // An inline empty object is an untyped object in swagger, which autorest maps to any.
+    if (model.name === "" && model.properties.size === 0 && !model.indexer && !model.baseModel && getModel.properties.size === 0) {
+      return factory.addAnyType();
     }
 
     // Check for cached named definition
@@ -505,9 +514,9 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
 
   // --- Property helpers ---
 
-  function* getObjectProperties(model: Model, getModel: Model) {
-    const putProperties = new Map(getAllProperties(model));
-    const getProperties = new Map(getAllProperties(getModel));
+  function* getObjectProperties(model: Model, getModel: Model, exclude?: Set<Model>) {
+    const putProperties = new Map(getAllProperties(model, exclude));
+    const getProperties = new Map(getAllProperties(getModel, exclude));
     for (const propName of new Set([...putProperties.keys(), ...getProperties.keys()])) {
       yield { propName, putProp: putProperties.get(propName), getProp: getProperties.get(propName) };
     }
@@ -517,6 +526,11 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     const prop = putProp ?? getProp;
     if (!prop) {
       return undefined;
+    }
+    // A resource's @path name in a body (for example a nested resource or a function output) is
+    // emitted to swagger as a read-only string without the path parameter's constraints.
+    if (isPathParam(program, prop)) {
+      return createObjectTypeProperty(factory.addStringType(), ObjectTypePropertyFlags.ReadOnly, getPropertyDescription(prop));
     }
     const propertyType = parsePropertyType(prop, getProp ?? prop);
     if (propertyType === undefined) {
@@ -586,7 +600,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
 
     const variants = new Map([...getDiscriminatedUnion.variants, ...discriminatedUnion.variants]);
     for (const [discriminatorValue, derived] of variants) {
-      const objectTypeRef = parseModelType(derived, getDiscriminatedUnion.variants.get(discriminatorValue) ?? derived);
+      const objectTypeRef = parseDiscriminatedElement(derived, getDiscriminatedUnion.variants.get(discriminatorValue) ?? derived, model, getModel);
       if (objectTypeRef === undefined) {
         logWarning(`Skipping subtype '${String(discriminatorValue)}' of discriminated type '${discriminatedObjectType.name}': unable to parse its model.`);
         continue;
@@ -606,6 +620,36 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       const description = objectType.properties[discriminatorName]?.description ?? (baseDiscriminatorProperty ? getPropertyDescription(baseDiscriminatorProperty) : undefined);
       objectType.properties[discriminatorName] = createObjectTypeProperty(factory.addStringLiteralType(discriminatorValue), ObjectTypePropertyFlags.Required, description);
     }
+  }
+
+  /** A discriminated subtype holds only the properties its base (the discriminated type) does not, as in autorest. */
+  function parseDiscriminatedElement(derived: Model, getDerived: Model, base: Model, getBase: Model): TypeReference {
+    const existing = discriminatedElements.get(derived)?.get(getDerived);
+    if (existing) {
+      return existing;
+    }
+    const ancestors = new Set<Model>();
+    for (let current: Model | undefined = base; current; current = current.baseModel) {
+      ancestors.add(current);
+    }
+    for (let current: Model | undefined = getBase; current; current = current.baseModel) {
+      ancestors.add(current);
+    }
+    const properties: Record<string, ObjectTypeProperty> = {};
+    const ref = factory.addObjectType(getMergedModelName(derived, getDerived), properties, undefined, isSecret(program, derived) || undefined);
+    let byGetModel = discriminatedElements.get(derived);
+    if (!byGetModel) {
+      byGetModel = new Map();
+      discriminatedElements.set(derived, byGetModel);
+    }
+    byGetModel.set(getDerived, ref);
+    for (const { propName, putProp, getProp } of getObjectProperties(derived, getDerived, ancestors)) {
+      const property = parseObjectProperty(putProp, getProp);
+      if (property) {
+        properties[propName] = property;
+      }
+    }
+    return ref;
   }
 
   // --- Model helpers ---
@@ -673,10 +717,13 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     return model.name === "Record" && model.indexer !== undefined;
   }
 
-  function* getAllProperties(model: Model): IterableIterator<[string, ModelProperty]> {
+  function* getAllProperties(model: Model, exclude?: Set<Model>): IterableIterator<[string, ModelProperty]> {
+    if (exclude?.has(model)) {
+      return;
+    }
     // Include inherited properties from base models
     if (model.baseModel) {
-      yield* getAllProperties(model.baseModel);
+      yield* getAllProperties(model.baseModel, exclude);
     }
 
     // Include own properties

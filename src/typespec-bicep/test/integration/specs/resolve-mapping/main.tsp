@@ -42,6 +42,13 @@ model WidgetProperties {
 
   /** Bicep types have no null. */
   note?: string | null;
+
+  /** An inline empty object is any. */
+  flags?: {};
+
+  /** A duration encoded as seconds is an integer. */
+  @encode(DurationKnownEncoding.seconds, int32)
+  timeout?: duration;
 }
 
 union PolicyOperationKind {
@@ -56,6 +63,9 @@ model PolicyParameters {
 
 model Secrets {
   secret?: string;
+
+  /** A nested resource's name is a read-only string without constraints. */
+  widget?: Widget;
 }
 
 @armResourceOperations

@@ -87,6 +87,7 @@
 ## Secrets
 ### Properties
 * **secret**: string
+* **widget**: [Widget](#widget): A nested resource's name is a read-only string without constraints.
 
 ## SystemData
 ### Properties
@@ -97,9 +98,21 @@
 * **lastModifiedBy**: string: The identity that last modified the resource.
 * **lastModifiedByType**: 'Application' | 'Key' | 'ManagedIdentity' | 'User' | string: The type of identity that last modified the resource.
 
+## Widget
+### Properties
+* **id**: string (ReadOnly): Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}
+* **location**: string (Required): The geo-location where the resource lives
+* **name**: string (ReadOnly): The name of the Widget
+* **properties**: [WidgetProperties](#widgetproperties): The resource-specific properties for this resource.
+* **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
+* **tags**: [Record](#record): Resource tags.
+* **type**: string (ReadOnly): The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts"
+
 ## WidgetProperties
 ### Properties
 * **expiresAt**: int: Unix timestamps are integers in Bicep.
+* **flags**: any: An inline empty object is any.
 * **note**: string: Bicep types have no null.
+* **timeout**: int: A duration encoded as seconds is an integer.
 * **value**: string
 

@@ -104,25 +104,19 @@
 
 ### BranchWithInheritedProps
 #### Properties
-* **bar**: string: The bar property
 * **baz**: string: The baz property
-* **foo**: string: The foo property
 * **quux**: string: A property defined inline
 * **type**: 'inherited' (Required): The variant type
 
 ### BranchWithAllInlineProps
 #### Properties
-* **bar**: string: The bar property
 * **buzz**: string: The buzz property
 * **fizz**: string: The fizz property
-* **foo**: string: The foo property
 * **pop**: string: The pop property
 * **type**: 'inline' (Required): The variant type
 
 ### BranchWithOverride
 #### Properties
-* **bar**: string: The bar property
-* **foo**: string: The foo property
 * **fooOverride**: int: The overridden foo integer property
 * **type**: 'override' (Required): The variant type
 
