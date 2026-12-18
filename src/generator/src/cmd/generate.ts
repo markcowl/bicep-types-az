@@ -12,6 +12,7 @@ import { TypeFile, TypeSettings, buildIndex, writeIndexJson, writeIndexMarkdown,
 import { executeSynchronous, getLogger, logErr, logOut, ILogger, defaultLogger, executeCmd, findRecursive, replaceRecursive } from '../utils';
 import { addAzExtensionConfigurationType } from '../index/azExtensionConfiguration';
 import { getPathData, legacyOutputFolder, typeSpecOutputFolder } from '../pathData';
+import { selectIndexedTypeFiles } from '../merge';
 
 const rootDir = `${__dirname}/../../../../`;
 
@@ -260,10 +261,11 @@ async function buildTypeIndex(logger: ILogger, baseDir: string) {
   });
 
   const typeFiles: TypeFile[] = [];
-  for (const typePath of typesPaths) {
-    const content = await readFile(typePath, { encoding: 'utf8' });
+  const relativePaths = typesPaths.map(typePath => path.relative(baseDir, typePath).replace(/\\/g, '/'));
+  for (const relativePath of selectIndexedTypeFiles(relativePaths)) {
+    const content = await readFile(path.join(baseDir, relativePath), { encoding: 'utf8' });
     typeFiles.push({
-      relativePath: path.relative(baseDir, typePath).replace(/\\/g, '/'),
+      relativePath,
       types: readTypesJson(content),
     });
   }
