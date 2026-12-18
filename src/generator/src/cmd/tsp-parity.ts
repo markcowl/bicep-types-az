@@ -1,6 +1,6 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
-import { execFileSync } from 'child_process';
+import { execFile } from 'child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
@@ -20,6 +20,7 @@ const args = yargs(hideBin(process.argv)).strict()
   .option('out-dir', { type: 'string', default: path.join(os.tmpdir(), 'bicep-tsp-parity'), desc: 'Working and report directory' })
   .option('folders', { type: 'string', desc: 'Comma-separated generated folders to check (default: every folder with compared versions)' })
   .option('fallbacks', { type: 'string', choices: ['known-issues', 'none'], default: 'known-issues' })
+  .option('concurrency', { type: 'number', default: Math.max(1, Math.min(8, Math.floor(os.cpus().length / 2))), desc: 'Parallel TypeSpec compilations' })
   .option('reuse', { type: 'boolean', default: false, desc: 'Reuse existing emitter output in out-dir' })
   .option('baseline', { type: 'string', desc: 'Accepted differences (from --write-baseline); exit 1 when a folder gains a difference or an error' })
   .option('write-baseline', { type: 'string', desc: 'Write the differences of this run as the accepted baseline' })
@@ -58,24 +59,38 @@ function stageEmitter(specsDir: string, emitterDir: string) {
   return stage;
 }
 
-function emit(specsDir: string, stage: string, projectDir: string, outputDir: string) {
+async function emit(specsDir: string, stage: string, projectDir: string, outputDir: string) {
   const tsp = path.join(specsDir, 'node_modules/@typespec/compiler/cmd/tsp.js');
-  const main = existsSync(path.join(projectDir, 'client.tsp')) ? 'client.tsp' : 'main.tsp';
-  try {
-    execFileSync(process.execPath, [
-      tsp, 'compile', path.join(projectDir, main), '--config', path.join(stage, 'none.yaml'),
-      '--emit', stage, '--option', `@azure-tools/typespec-bicep.emitter-output-dir=${outputDir}`,
-      '--option', `@azure-tools/typespec-bicep.fallbacks=${args.fallbacks}`, '--option', '@azure-tools/typespec-bicep.emit-plan=true',
-    ], { cwd: projectDir, encoding: 'utf8', stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  // Same invocation as the generator (src/cmd/generate.ts runTypeSpec): the project directory and its tspconfig.
+  const result = await new Promise<{ code: number; text: string }>(resolve => execFile(process.execPath, [
+    tsp, 'compile', projectDir, '--emit', stage, '--option', `@azure-tools/typespec-bicep.emitter-output-dir=${outputDir}`,
+    '--option', `@azure-tools/typespec-bicep.fallbacks=${args.fallbacks}`, '--option', '@azure-tools/typespec-bicep.emit-plan=true',
+  ], { cwd: projectDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => resolve({ code: err ? 1 : 0, text: `${stdout}${stderr}` })));
+  // Spec-level errors can still leave emitter output; only report a failure when nothing was written.
+  if (result.code === 0 || listFiles(outputDir, 'types.json').length) {
     return undefined;
-  } catch (err) {
-    const e = err as { stdout?: string; stderr?: string };
-    const text = `${e.stdout ?? ''}${e.stderr ?? ''}`;
-    // Warnings and spec-level errors still leave emitter output; only report when nothing was written.
-    return listFiles(outputDir, 'types.json').length ? undefined : text.split('\n').filter(l => /error/i.test(l)).slice(0, 5).join('\n') || text.slice(-2000);
   }
+  return result.text.split('\n').filter(l => /error/i.test(l)).slice(0, 5).join('\n') || result.text.slice(-2000);
 }
 
+/** Runs tasks with at most `limit` in flight. */
+function limiter(limit: number) {
+  let active = 0;
+  const queue: (() => void)[] = [];
+  return async <T>(task: () => Promise<T>): Promise<T> => {
+    if (active >= limit) {
+      await new Promise<void>(resolve => queue.push(resolve));
+    }
+    active++;
+    try {
+      return await task();
+    } finally {
+      active--;
+      queue.shift()?.();
+    }
+  };
+}
+const limit = limiter(args.concurrency);
 function indexReader(files: { relativePath: string; content: string }[]) {
   const contents = new Map(files.map(f => [f.relativePath, f.content]));
   const index = buildIndex(files.map(f => ({ relativePath: f.relativePath, types: readTypesJson(f.content) })), () => undefined);
@@ -96,14 +111,14 @@ function versionFiles(baseDir: string, versions: Set<string>) {
     .map(relativePath => ({ relativePath, content: readFileSync(path.join(baseDir, relativePath), 'utf8') }));
 }
 
-function checkFolder(entry: FolderEntry, specsDir: string, stage: string): FolderResult {
+async function checkFolder(entry: FolderEntry, specsDir: string, stage: string): Promise<FolderResult> {
   const versions = new Set(entry.comparedVersions);
   const outRoot = path.join(args['out-dir'], 'emitted', entry.folder);
   const projects = entry.projects.map(p => p.dir);
   const result: FolderResult = { folder: entry.folder, versions: [...versions], projects, emitted: 0, compared: 0, changes: [] };
   if (!args.reuse) {
     rmSync(outRoot, { recursive: true, force: true });
-    const errors = projects.map((dir, i) => emit(specsDir, stage, path.join(specsDir, dir), path.join(outRoot, `${i}`))).filter(Boolean);
+    const errors = (await Promise.all(projects.map((dir, i) => limit(() => emit(specsDir, stage, path.join(specsDir, dir), path.join(outRoot, `${i}`)))))).filter(Boolean);
     if (errors.length === projects.length) {
       result.error = errors.join('\n');
       return result;
@@ -148,44 +163,54 @@ const writeResults = () => {
   writeFileSync(path.join(args['out-dir'], 'parity.json'), JSON.stringify({ fallbacks: args.fallbacks, results }, null, 2));
   writeFileSync(path.join(args['out-dir'], 'parity.md'), summarize(results));
 };
-for (const [i, entry] of entries.entries()) {
-  const started = Date.now();
-  try {
-    results.push(checkFolder(entry, specsDir, stage));
-  } catch (err) {
-    results.push({ folder: entry.folder, versions: entry.comparedVersions, projects: entry.projects.map(p => p.dir), error: String(err), emitted: 0, compared: 0, changes: [] });
+async function main() {
+  let done = 0;
+  await Promise.all(entries.map(async entry => {
+    const started = Date.now();
+    let r: FolderResult;
+    try {
+      r = await checkFolder(entry, specsDir, stage);
+    } catch (err) {
+      r = { folder: entry.folder, versions: entry.comparedVersions, projects: entry.projects.map(p => p.dir), error: String(err), emitted: 0, compared: 0, changes: [] };
+    }
+    results.push(r);
+    results.sort((a, b) => a.folder.localeCompare(b.folder));
+    writeResults();
+    console.log(`[${++done}/${entries.length}] ${entry.folder}: ${r.error ? 'error' : `${r.compared} compared, ${r.changes.length} changes`} (${Math.round((Date.now() - started) / 1000)}s)`);
+  }));
+  console.log(`Wrote ${path.join(args['out-dir'], 'parity.md')}`);
+  
+  type Baseline = Record<string, string[]>;
+  const changeKey = (c: Change) => `${c.kind} ${c.path}${'field' in c ? ` ${c.field}` : ''}${'value' in c ? ` ${c.value}` : ''}`;
+  const toBaseline = (list: FolderResult[]): Baseline =>
+    Object.fromEntries(list.map(r => [r.folder, r.error ? ['error'] : [...new Set(r.changes.map(changeKey))].sort()]));
+  if (args['write-baseline']) {
+    writeFileSync(args['write-baseline'], JSON.stringify(toBaseline(results), null, 1) + '\n');
   }
-  const r = results[results.length - 1];
-  writeResults();
-  console.log(`[${i + 1}/${entries.length}] ${entry.folder}: ${r.error ? 'error' : `${r.compared} compared, ${r.changes.length} changes`} (${Math.round((Date.now() - started) / 1000)}s)`);
-}
-console.log(`Wrote ${path.join(args['out-dir'], 'parity.md')}`);
-
-type Baseline = Record<string, string[]>;
-const changeKey = (c: Change) => `${c.kind} ${c.path}${'field' in c ? ` ${c.field}` : ''}${'value' in c ? ` ${c.value}` : ''}`;
-const toBaseline = (list: FolderResult[]): Baseline =>
-  Object.fromEntries(list.map(r => [r.folder, r.error ? ['error'] : [...new Set(r.changes.map(changeKey))].sort()]));
-if (args['write-baseline']) {
-  writeFileSync(args['write-baseline'], JSON.stringify(toBaseline(results), null, 1) + '\n');
-}
-if (args.baseline) {
-  const accepted = JSON.parse(readFileSync(args.baseline, 'utf8')) as Baseline;
-  const current = toBaseline(results);
-  const lines: string[] = [];
-  let regressions = 0;
-  for (const [folder, keys] of Object.entries(current)) {
-    const before = new Set(accepted[folder] ?? []);
-    const added = keys.filter(k => !before.has(k));
-    const fixed = [...before].filter(k => !keys.includes(k));
-    regressions += added.length;
-    if (added.length || fixed.length) {
-      lines.push(`### ${folder}`, ...added.map(k => `- ❌ ${k}`), ...fixed.map(k => `- ✅ ${k}`), '');
+  if (args.baseline) {
+    const accepted = JSON.parse(readFileSync(args.baseline, 'utf8')) as Baseline;
+    const current = toBaseline(results);
+    const lines: string[] = [];
+    let regressions = 0;
+    for (const [folder, keys] of Object.entries(current)) {
+      const before = new Set(accepted[folder] ?? []);
+      const added = keys.filter(k => !before.has(k));
+      const fixed = [...before].filter(k => !keys.includes(k));
+      regressions += added.length;
+      if (added.length || fixed.length) {
+        lines.push(`### ${folder}`, ...added.map(k => `- ❌ ${k}`), ...fixed.map(k => `- ✅ ${k}`), '');
+      }
+    }
+    const summary = `# TypeSpec emitter parity vs. baseline\n\n${regressions} new difference(s).\n\n${lines.join('\n')}`;
+    writeFileSync(path.join(args['out-dir'], 'regressions.md'), summary);
+    console.log(summary);
+    if (regressions > 0) {
+      process.exitCode = 1;
     }
   }
-  const summary = `# TypeSpec emitter parity vs. baseline\n\n${regressions} new difference(s).\n\n${lines.join('\n')}`;
-  writeFileSync(path.join(args['out-dir'], 'regressions.md'), summary);
-  console.log(summary);
-  if (regressions > 0) {
-    process.exitCode = 1;
-  }
 }
+
+main().catch(err => {
+  console.error(err);
+  process.exitCode = 2;
+});
