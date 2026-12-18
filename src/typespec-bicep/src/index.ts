@@ -1,13 +1,14 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { compilerAssert, emitFile, EmitContext, listServices } from "@typespec/compiler";
-import { unsafe_mutateSubgraphWithNamespace } from "@typespec/compiler/experimental";
-import { getVersioningMutators } from "@typespec/versioning";
+import { Diagnostic, emitFile, EmitContext, listServices, Namespace, Program } from "@typespec/compiler";
+import { getVersions } from "@typespec/versioning";
+import { isArmProviderNamespace, Provider, resolveArmResources } from "@azure-tools/typespec-azure-resource-manager";
 import { writeTypesJson, writeMarkdown } from "@azure/bicep-types";
 import { BicepEmitterOptions, $lib } from "./lib.js";
-import { getProviderDefinitions } from "./resources.js";
+import { getProviderDefinitions, ProviderDefinition } from "./resources.js";
 import { generateTypes } from "./type-generator.js";
+import { findProjectedNamespace, getHttpOperations } from "./http-operations.js";
 import { join } from "path";
 
 export { $lib } from "./lib.js";
@@ -15,12 +16,9 @@ export { $lib } from "./lib.js";
 /**
  * TypeSpec emitter entry point.
  *
- * This is the equivalent of autorest.bicep's `processRequest` function,
- * but takes a TypeSpec EmitContext instead of an AutorestExtensionHost.
- *
- * It extracts ARM resource definitions from the TypeSpec program,
- * generates Bicep type definitions (or ARM schema), and writes
- * the output files to the emitter output directory.
+ * For every ARM service and API version, resolves resources and operations with
+ * resolveArmResources, maps them to Bicep resource types and functions, and writes
+ * `{namespace}/{apiVersion}/types.json` and `types.md` (lower-cased).
  */
 export async function $onEmit(context: EmitContext<BicepEmitterOptions>): Promise<void> {
   if (context.program.compilerOptions.noEmit || context.program.hasError()) {
@@ -30,31 +28,48 @@ export async function $onEmit(context: EmitContext<BicepEmitterOptions>): Promis
   const start = Date.now();
   const program = context.program;
   const outputDir = context.emitterOutputDir;
+  const options = context.options;
+  const report = createDiagnosticReporter(program);
 
-  const providerDefinitions = [];
-  const services = listServices(program);
-  if (services.length === 0) {
-    services.push({ type: program.getGlobalNamespaceType() });
-  }
+  let unversioned: Provider | undefined;
+  const getUnversionedProvider = () => (unversioned ??= resolveArmResources(program));
 
-  for (const service of services) {
-    const versions = getVersioningMutators(program, service.type);
-    if (!versions) {
-      providerDefinitions.push(...getProviderDefinitions(context, service.type));
+  const providerDefinitions: ProviderDefinition[] = [];
+  const namespaces = getArmServiceNamespaces(program);
+  let resolvedUnversioned = false;
+  for (const namespace of namespaces) {
+    const versions = getVersions(program, namespace)[1]?.getVersions() ?? [];
+    if (versions.length > 0) {
+      for (const version of versions) {
+        const provider = resolveArmResources(program, { serviceVersions: [{ namespace, version }] });
+        providerDefinitions.push(
+          ...getProviderDefinitions(provider, {
+            program,
+            options,
+            apiVersion: version.value,
+            versionName: version.name,
+            getUnversionedProvider,
+            getRouteOperations: () => getHttpOperations(program, namespace, version.value, findProjectedNamespace(provider, namespace)),
+            report,
+          }),
+        );
+      }
       continue;
     }
 
-    const snapshots = versions.kind === "versioned"
-      ? versions.snapshots
-      : [{ mutator: versions.mutator, version: undefined }];
-    for (const snapshot of snapshots) {
-      const { type } = unsafe_mutateSubgraphWithNamespace(program, [snapshot.mutator], service.type);
-      compilerAssert(type.kind === "Namespace", "Versioned service must be a namespace");
-      providerDefinitions.push(...getProviderDefinitions(context, type, snapshot.version?.value));
+    const apiVersion = getApiVersion(namespace);
+    if (!apiVersion) {
+      $lib.reportDiagnostic(program, { code: "missing-api-version", target: namespace, format: { resource: namespace.name } });
+      continue;
+    }
+    if (!resolvedUnversioned) {
+      resolvedUnversioned = true;
+      providerDefinitions.push(...getProviderDefinitions(getUnversionedProvider(), { program, options, apiVersion, getRouteOperations: () => getHttpOperations(program, namespace), report }));
     }
   }
 
-  if (providerDefinitions.length === 0) {
+  const emitted = providerDefinitions.filter((definition) => Object.keys(definition.resourcesByType).length > 0 || definition.resourceActions.length > 0);
+  if (emitted.length === 0) {
     $lib.reportDiagnostic(program, {
       code: "no-arm-resources",
       target: program.getGlobalNamespaceType(),
@@ -62,7 +77,7 @@ export async function $onEmit(context: EmitContext<BicepEmitterOptions>): Promis
     return;
   }
 
-  for (const definition of providerDefinitions) {
+  for (const definition of emitted) {
     const { namespace, apiVersion } = definition;
     const outFolder = join(outputDir, `${namespace}/${apiVersion}`.toLowerCase());
 
@@ -77,7 +92,59 @@ export async function $onEmit(context: EmitContext<BicepEmitterOptions>): Promis
       path: join(outFolder, "types.md"),
       content: writeMarkdown(types, `${namespace} @ ${apiVersion}`),
     });
+
+    if (options["emit-plan"]) {
+      await emitFile(program, {
+        path: join(outFolder, "plan.json"),
+        content: `${JSON.stringify({ namespace, apiVersion, entries: definition.plan }, undefined, 2)}\n`,
+      });
+    }
   }
 
   program.trace("typespec-bicep", `typespec-bicep took ${Date.now() - start}ms`);
+}
+
+/** ARM provider namespaces among the program's services (or anywhere, when there is no @service). */
+function getArmServiceNamespaces(program: Program): Namespace[] {
+  const services = listServices(program).map((service) => service.type);
+  const candidates = services.length > 0 ? services : [...program.getGlobalNamespaceType().namespaces.values()];
+  const result: Namespace[] = [];
+  const visit = (namespace: Namespace) => {
+    if (isArmProviderNamespace(program, namespace)) {
+      result.push(namespace);
+      return;
+    }
+    for (const child of namespace.namespaces.values()) {
+      visit(child);
+    }
+  };
+  candidates.forEach(visit);
+  return result;
+}
+
+/** The same diagnostic for every API version is reported once. */
+function createDiagnosticReporter(program: Program): (diagnostic: Diagnostic) => void {
+  const seen = new Set<string>();
+  return (diagnostic) => {
+    const key = `${diagnostic.code}|${diagnostic.message}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      program.reportDiagnostic(diagnostic);
+    }
+  };
+}
+
+/**
+ * The last member of the `Versions` enum in the namespace or its parents, for unversioned services.
+ */
+function getApiVersion(ns: Namespace | undefined): string | undefined {
+  for (let current = ns; current; current = current.namespace) {
+    const members = [...(current.enums.get("Versions")?.members.values() ?? [])];
+    const lastMember = members.at(-1);
+    if (lastMember) {
+      const value = lastMember.value ?? lastMember.name;
+      return typeof value === "string" ? value : String(value);
+    }
+  }
+  return undefined;
 }

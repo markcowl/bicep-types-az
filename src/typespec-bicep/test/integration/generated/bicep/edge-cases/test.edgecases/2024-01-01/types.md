@@ -25,8 +25,8 @@
 * **type**: 'Test.EdgeCases/constrainedResources' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Test.EdgeCases/extensionTestResources@2024-01-01
-* **Readable Scope(s)**: Extension
-* **Writable Scope(s)**: Extension
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: '2024-01-01' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly, DeployTimeConstant): The resource id

@@ -1,0 +1,173 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+// Mapping and filter rules of the resolveArmResources-based emitter, compared with what
+// autorest.bicep generates from the equivalent swagger.
+
+import "@typespec/http";
+import "@typespec/rest";
+import "@typespec/versioning";
+import "@azure-tools/typespec-azure-resource-manager";
+
+using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Versioning;
+using Azure.ResourceManager;
+
+@armProviderNamespace
+@service(#{ title: "Test.Mapping" })
+@versioned(Versions)
+namespace Test.Mapping;
+
+enum Versions {
+  v2025_01_01: "2025-01-01",
+}
+
+interface Operations extends Azure.ResourceManager.Operations {}
+
+model Widget is TrackedResource<WidgetProperties> {
+  ...ResourceNameParameter<
+    Widget,
+    KeyName = "widgetName",
+    SegmentName = "widgets"
+  >;
+}
+
+model WidgetProperties {
+  value?: string;
+}
+
+model Secrets {
+  secret?: string;
+}
+
+@armResourceOperations
+interface Widgets {
+  get is ArmResourceRead<Widget>;
+  createOrUpdate is ArmResourceCreateOrReplaceSync<Widget>;
+
+  /** A non-list action becomes a function named after its path segment. */
+  start is ArmResourceActionNoContentSync<Widget, void>;
+
+  /** The 'list' prefix is lower-cased. */
+  @action("ListSecrets")
+  listSecrets is ArmResourceActionSync<Widget, void, Secrets>;
+
+  /** A required query parameter Bicep cannot supply: skipped. */
+  rotate is ArmResourceActionSync<
+    Widget,
+    void,
+    Secrets,
+    Parameters = {
+      @query region: string;
+    }
+  >;
+}
+
+/** A singleton child: the name is the constant 'default'. */
+@singleton
+@parentResource(Widget)
+model WidgetSetting is ProxyResource<WidgetProperties> {
+  ...ResourceNameParameter<
+    WidgetSetting,
+    KeyName = "settingName",
+    SegmentName = "settings",
+    NamePattern = ""
+  >;
+}
+
+@armResourceOperations
+interface WidgetSettings {
+  get is ArmResourceRead<WidgetSetting>;
+  createOrUpdate is ArmResourceCreateOrReplaceSync<WidgetSetting>;
+}
+
+/** GET only, returning an ARM resource: readable but not writable. */
+@parentResource(Widget)
+model Usage is ProxyResource<WidgetProperties> {
+  ...ResourceNameParameter<
+    Usage,
+    KeyName = "usageName",
+    SegmentName = "usages"
+  >;
+}
+
+@armResourceOperations
+interface Usages {
+  get is ArmResourceRead<Usage>;
+}
+
+/** The PUT needs a header Bicep cannot supply, so only the GET is used. */
+model Gateway is TrackedResource<WidgetProperties> {
+  ...ResourceNameParameter<
+    Gateway,
+    KeyName = "gatewayName",
+    SegmentName = "gateways"
+  >;
+}
+
+@armResourceOperations
+interface Gateways {
+  get is ArmResourceRead<Gateway>;
+  createOrUpdate is ArmResourceCreateOrReplaceSync<
+    Gateway,
+    Parameters = {
+      @header("x-ms-client-region") region: string;
+    }
+  >;
+}
+
+/** DELETE only: not a Bicep resource. */
+@parentResource(Widget)
+model Snapshot is ProxyResource<WidgetProperties> {
+  ...ResourceNameParameter<
+    Snapshot,
+    KeyName = "snapshotName",
+    SegmentName = "snapshots"
+  >;
+}
+
+@armResourceOperations
+interface Snapshots {
+  delete is ArmResourceDeleteSync<Snapshot>;
+}
+
+/** List only: not a Bicep resource. */
+@parentResource(Widget)
+model Report is ProxyResource<WidgetProperties> {
+  ...ResourceNameParameter<
+    Report,
+    KeyName = "reportName",
+    SegmentName = "reports"
+  >;
+}
+
+@armResourceOperations
+interface Reports {
+  list is ArmResourceListByParent<Report>;
+}
+
+@armResourceOperations
+interface ProviderActions {
+  checkNameAvailability is ArmProviderActionSync<
+    Request = Secrets,
+    Response = Secrets,
+    Scope = SubscriptionActionScope,
+    Parameters = {}
+  >;
+}
+
+/** A POST below an unmodeled 'gadgets' segment: its owner comes from the path (function-owner fallback). */
+#suppress "@azure-tools/typespec-azure-resource-manager/arm-resource-interface-requires-decorator" "Function owner fallback coverage"
+#suppress "@azure-tools/typespec-azure-core/use-standard-operations" "Function owner fallback coverage"
+interface GadgetActions {
+  @route("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Test.Mapping/widgets/{widgetName}/gadgets/{gadgetName}/reset")
+  @post
+  reset(
+    ...ApiVersionParameter,
+    ...SubscriptionIdParameter,
+    ...ResourceGroupParameter,
+    @path widgetName: string,
+    @path gadgetName: string,
+  ): ArmResponse<Secrets> | ErrorResponse;
+}

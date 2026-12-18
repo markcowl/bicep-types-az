@@ -1,125 +1,157 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { ScopeType } from "@azure/bicep-types";
-import type { ResourceDescriptor } from "./resources.js";
+import { All, ScopeType } from "@azure/bicep-types";
 import type { Enum, Type } from "@typespec/compiler";
-import type { ArmResourceDetails, ArmResourceKind } from "@azure-tools/typespec-azure-resource-manager";
+import type { HttpOperation } from "@typespec/http";
+import type { ResourceDescriptor } from "./resources.js";
 
 /**
  * Get the fully qualified resource type string (e.g. "Microsoft.Storage/storageAccounts").
  */
-export function getFullyQualifiedType(descriptor: ResourceDescriptor): string {
+export function getFullyQualifiedType(descriptor: Pick<ResourceDescriptor, "namespace" | "typeSegments">): string {
   return [descriptor.namespace, ...descriptor.typeSegments].join("/");
 }
 
-export function getResolvedTypeSegments(resolvedTypes: string[], collectionName: string | undefined): string[] {
-  const typeSegments = [...resolvedTypes];
-  if (collectionName && typeSegments.at(-1)?.toLowerCase() !== collectionName.toLowerCase()) {
-    typeSegments.push(collectionName);
-  }
+export function isPathParameter(segment: string): boolean {
+  return segment.startsWith("{") && segment.endsWith("}");
+}
 
-  return typeSegments;
+function getSegments(path: string): string[] {
+  return path.split("/").filter(Boolean);
 }
 
 export function isResourceInstancePath(path: string): boolean {
-  return path.split("/").filter(Boolean).at(-1)?.startsWith("{") === true;
+  return getSegments(path).at(-1)?.startsWith("{") === true;
+}
+
+/**
+ * Normalize a path for identity comparisons: case-insensitive, with path parameter names erased.
+ * resolveArmResources may name a parameter after the model key while HTTP uses another name.
+ */
+export function normalizePath(path: string): string {
+  return `/${getSegments(path).join("/")}`.replace(/\{[^}]*\}/g, "{}").toLowerCase();
+}
+
+/**
+ * The parts of an ARM path around its final `/providers/` segment, matching autorest.bicep:
+ * `parentScope` is everything before it and `routingSegments` is `{namespace}/{type}/{name}/...`.
+ */
+export interface ProviderPath {
+  parentScope: string;
+  routingSegments: string[];
+}
+
+export function parseProviderPath(path: string): ProviderPath | undefined {
+  const segments = getSegments(path);
+  for (let index = segments.length - 2; index >= 0; index--) {
+    if (segments[index].toLowerCase() === "providers") {
+      return {
+        parentScope: `/${segments.slice(0, index).join("/")}`,
+        routingSegments: segments.slice(index + 1),
+      };
+    }
+  }
+  return undefined;
+}
+
+const managementGroupPrefix = /^\/providers\/Microsoft\.Management\/managementGroups\/\{\w+\}$/i;
+const subscriptionPrefix = /^\/subscriptions\/\{\w+\}$/i;
+const resourceGroupPrefix = /^\/subscriptions\/\{\w+\}\/resourceGroups\/\{\w+\}$/i;
+
+/**
+ * Determine the Bicep scope of an ARM path from the portion that precedes its final `/providers/` segment.
+ * Mirrors autorest.bicep: a parent resource gives Extension, and an arbitrary `{scope}` parameter gives All.
+ */
+export function getScopeFromPath(path: string): ScopeType {
+  const parsed = parseProviderPath(path);
+  if (!parsed) {
+    return All;
+  }
+
+  const parentScope = parsed.parentScope;
+  if (parentScope === "/") {
+    return ScopeType.Tenant;
+  }
+  if (managementGroupPrefix.test(parentScope)) {
+    return ScopeType.ManagementGroup;
+  }
+  if (resourceGroupPrefix.test(parentScope)) {
+    return ScopeType.ResourceGroup;
+  }
+  if (subscriptionPrefix.test(parentScope)) {
+    return ScopeType.Subscription;
+  }
+  if (/\/providers\//i.test(`${parentScope}/`)) {
+    return ScopeType.Extension;
+  }
+  return All;
 }
 
 export function getTypeSegmentsFromPath(path: string): string[] | undefined {
-  const segments = path.split("/").filter(Boolean);
-  const providerIndex = segments.findIndex((segment) => segment.toLowerCase() === "providers");
-  if (providerIndex < 0 || providerIndex + 2 >= segments.length) {
+  const parsed = parseProviderPath(path);
+  if (!parsed || parsed.routingSegments.length < 3) {
     return undefined;
   }
 
-  const resourcePath = segments.slice(providerIndex + 2);
-  const typeSegments = resourcePath.filter((_, index) => index % 2 === 0);
+  const typeSegments = parsed.routingSegments.slice(1).filter((_, index) => index % 2 === 0);
   return typeSegments.length > 0 ? typeSegments : undefined;
 }
 
-/**
- * Determine scope from an HTTP path by analyzing the path prefix.
- */
-export function getScopeFromPath(path: string): ScopeType {
-  // Management group: /providers/Microsoft.Management/managementGroups/{mgId}/providers/...
-  if (path.match(/\/providers\/Microsoft\.Management\/managementGroups\//i)) {
-    return ScopeType.ManagementGroup;
-  }
-
-  // Resource group: /subscriptions/{sub}/resourceGroups/{rg}/providers/...
-  if (path.match(/\/subscriptions\/[^/]+\/resourceGroups\//i)) {
-    return ScopeType.ResourceGroup;
-  }
-
-  // Subscription: /subscriptions/{sub}/providers/...
-  if (path.match(/\/subscriptions\/[^/]+\/providers\//i)) {
-    return ScopeType.Subscription;
-  }
-
-  // Tenant: /providers/... (no subscription or RG prefix)
-  if (path.match(/^\/providers\//i)) {
-    return ScopeType.Tenant;
-  }
-
-  // Extension scope: {resourceUri}/providers/...
-  if (path.match(/\{[^}]+\}\/providers\//i)) {
-    return ScopeType.Extension;
-  }
-
-  return ScopeType.ResourceGroup;
+/** Force a lower-case `list` prefix on function names, as autorest.bicep does. */
+export function normalizeListActionName(actionName: string): string {
+  return actionName.toLowerCase().startsWith("list") ? `list${actionName.substring(4)}` : actionName;
 }
 
+const allowedRequiredParameters: Record<string, Set<string>> = {
+  header: new Set(["content-type", "accept", "if-match", "if-none-match"]),
+  query: new Set(["api-version"]),
+};
+
 /**
- * Get default scope based on ARM resource kind.
+ * Required header, query or cookie parameters that Bicep cannot supply.
+ * autorest.bicep skips any operation that has one, apart from the ARM RPC contract parameters.
  */
-export function getDefaultScopeFromKind(kind: ArmResourceKind | "legacy" | "legacy-extension"): ScopeType {
-  return kind === "Extension" ? ScopeType.Extension : ScopeType.ResourceGroup;
+export function getUnsupportedRequiredParameters(operation: HttpOperation): string[] {
+  const unsupported: string[] = [];
+  for (const parameter of operation.parameters.parameters) {
+    if (parameter.type === "path" || parameter.param.optional || parameter.param.defaultValue !== undefined) {
+      continue;
+    }
+    if (allowedRequiredParameters[parameter.type]?.has(parameter.name.toLowerCase())) {
+      continue;
+    }
+    unsupported.push(`${parameter.type} parameter "${parameter.name}"`);
+  }
+  return unsupported;
 }
 
 /**
  * Expand parameterized type segments into concrete values.
  *
- * When a segment is a path parameter reference like "{recordType}", this
- * finds the corresponding enum (or union of string literals) from the
- * resource's operations and expands it into separate segment arrays.
+ * When a segment is a path parameter reference like "{recordType}", this finds the
+ * corresponding enum (or union of string literals) on the given operations and expands it
+ * into separate segment arrays.
  */
-export function expandParameterizedSegments(typeSegments: string[], armResource: ArmResourceDetails): string[][] {
+export function expandParameterizedSegments(typeSegments: string[], operations: Pick<HttpOperation, "parameters">[]): string[][] {
   let expandedSegments: string[][] = [[]];
 
   for (const segment of typeSegments) {
-    const isParameter = segment.startsWith("{") && segment.endsWith("}");
-    const values = isParameter ? (resolvePathParameterEnum(segment.slice(1, -1), armResource) ?? [segment]) : [segment];
-
+    const values = isPathParameter(segment) ? (resolvePathParameterEnum(segment.slice(1, -1), operations) ?? [segment]) : [segment];
     expandedSegments = expandedSegments.flatMap((prefix) => values.map((value) => [...prefix, value]));
   }
 
   return expandedSegments;
 }
 
-function resolvePathParameterEnum(paramName: string, armResource: ArmResourceDetails): string[] | undefined {
-  const ops = armResource.operations;
-  const allOps: { httpOperation: { parameters: { parameters: { param: { name: string; type: Type } }[] } } }[] = [];
-
-  if (ops.lifecycle.read) allOps.push(ops.lifecycle.read);
-  if (ops.lifecycle.createOrUpdate) allOps.push(ops.lifecycle.createOrUpdate);
-  if (ops.lifecycle.update) allOps.push(ops.lifecycle.update);
-  if (ops.lifecycle.delete) allOps.push(ops.lifecycle.delete);
-  for (const action of Object.values(ops.actions)) {
-    allOps.push(action);
-  }
-  for (const list of Object.values(ops.lists)) {
-    allOps.push(list);
-  }
-
-  for (const op of allOps) {
-    for (const httpParam of op.httpOperation.parameters.parameters) {
-      if (httpParam.param.name === paramName) {
-        return extractEnumValues(httpParam.param.type);
+function resolvePathParameterEnum(parameterName: string, operations: Pick<HttpOperation, "parameters">[]): string[] | undefined {
+  for (const operation of operations) {
+    for (const parameter of operation.parameters.parameters) {
+      if (parameter.name === parameterName || parameter.param.name === parameterName) {
+        return extractEnumValues(parameter.param.type);
       }
     }
   }
-
   return undefined;
 }
 
@@ -151,4 +183,28 @@ export function extractEnumValues(type: Type): string[] | undefined {
   }
 
   return undefined;
+}
+
+/** The single value of a string literal or single-member enum, mirroring an autorest ConstantSchema. */
+export function getConstantValue(type: Type): string | undefined {
+  if (type.kind === "String") {
+    return type.value;
+  }
+  if (type.kind === "EnumMember") {
+    return typeof type.value === "string" ? type.value : type.name;
+  }
+  if (type.kind === "Enum" && type.members.size === 1) {
+    return extractEnumValues(type)?.[0];
+  }
+  if (type.kind === "Union" && type.variants.size === 1) {
+    const values = extractEnumValues(type);
+    return values?.length === 1 ? values[0] : undefined;
+  }
+  return undefined;
+}
+
+/** Minimal glob matching for resource type patterns: `*` matches any run of characters. Case-insensitive. */
+export function matchesTypePattern(type: string, pattern: string): boolean {
+  const regex = new RegExp(`^${pattern.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\/]/g, "\\$&")).join(".*")}$`, "i");
+  return regex.test(type);
 }

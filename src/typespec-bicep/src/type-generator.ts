@@ -120,6 +120,10 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       return factory.addStringLiteralType(definition.descriptor.constantName);
     }
 
+    if (definition.relaxNameConstraints) {
+      return factory.addStringType();
+    }
+
     const nameProperty = definition.nameProperty;
     if (!nameProperty) {
       logWarning(`Skipping resource type ${fullyQualifiedType}: could not determine name type`);
@@ -248,7 +252,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
   // --- Main generation loop ---
 
   function generate(): BicepType[] {
-    const { resourcesByType, resourceActions, providerOperations } = definition;
+    const { resourcesByType, resourceActions } = definition;
 
     for (const fullyQualifiedType in resourcesByType) {
       const definitions = resourcesByType[fullyQualifiedType];
@@ -261,12 +265,12 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       factory.addResourceType(`${getFullyQualifiedType(descriptor)}@${descriptor.apiVersion}`, bodyType, descriptor.readableScopes, descriptor.writableScopes);
     }
 
-    // Process resource actions (POST list* operations)
+    // Resource and provider functions (POST actions)
     for (const action of resourceActions) {
       const actionType = `${getFullyQualifiedType(action.descriptor)}`;
       let request: TypeReference | undefined;
-      if (action.requestModel) {
-        request = parseType(action.requestModel);
+      if (action.requestType) {
+        request = parseType(action.requestType);
         if (request === undefined) {
           logWarning(`Skipping resource action '${action.actionName}' on '${actionType}': unable to parse its request body type.`);
           continue;
@@ -280,26 +284,6 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       }
 
       factory.addResourceFunctionType(action.actionName, getFullyQualifiedType(action.descriptor), action.descriptor.apiVersion, response, request);
-    }
-
-    // Process provider-level operations
-    for (const operation of providerOperations) {
-      let request: TypeReference | undefined;
-      if (operation.requestModel) {
-        request = parseType(operation.requestModel);
-        if (request === undefined) {
-          logWarning(`Skipping provider operation '${operation.operationName}': unable to parse its request body type.`);
-          continue;
-        }
-      }
-
-      const response = operation.responseType ? parseType(operation.responseType) : factory.addAnyType();
-      if (response === undefined) {
-        logWarning(`Skipping provider operation '${operation.operationName}': unable to parse its response body type.`);
-        continue;
-      }
-
-      factory.addResourceFunctionType(operation.operationName, operation.namespace, operation.apiVersion, response, request);
     }
 
     return factory.types;

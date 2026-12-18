@@ -11,7 +11,7 @@ import { defaultLogger, isBaselineRecordEnabled, runTypeSpecEmitter, compareDire
 const outputBaseDir = path.resolve(`${__dirname}/generated`);
 
 // Add any new spec paths under ./specs to this list
-const specs = ["basic", "firewalls", "edge-cases", "separate-bodies"];
+const specs = ["basic", "firewalls", "edge-cases", "separate-bodies", "resolve-mapping"];
 
 describe("API versioning", () => {
   it("emits separate schemas for every version, applying versioned models and operations", async () => {
@@ -308,7 +308,10 @@ describe("output structure tests", () => {
 
     expect(typesMd).toContain("## Resource Test.EdgeCases/parents/customRouteResources@2024-01-01");
     expect(typesMd).toContain("## Resource Test.EdgeCases/alternateParents/customRouteResources@2024-01-01");
-    expect(typesMd).toMatch(/## Resource Test\.EdgeCases\/extensionTestResources@2024-01-01\n\* \*\*Readable Scope\(s\)\*\*: Extension\n\* \*\*Writable Scope\(s\)\*\*: Extension/);
+    const allScopes = "Tenant, ManagementGroup, Subscription, ResourceGroup, Extension";
+    expect(typesMd).toContain(
+      `## Resource Test.EdgeCases/extensionTestResources@2024-01-01\n* **Readable Scope(s)**: ${allScopes}\n* **Writable Scope(s)**: ${allScopes}`,
+    );
     expect(typesMd).toContain("**kind**: 'first-value' (Required)");
     expect(typesMd).toContain("**kind**: 'second-value' (Required)");
     expect(typesMd).toContain("**password**: string {sensitive}");
@@ -319,5 +322,83 @@ describe("output structure tests", () => {
     expect(typesMd).toContain("**numericKind**: int");
     expect(typesMd).toContain('A description containing an escaped "quoted value".');
     expect(typesMd).not.toContain('\\"quoted value\\"');
+  });
+});
+
+describe("resolveArmResources mapping and filter rules", () => {
+  const mainFile = path.join(__dirname, "specs/resolve-mapping/main.tsp");
+
+  async function emit(options: Record<string, unknown>) {
+    const outputDir = await mkdtemp(path.join(tmpdir(), "typespec-bicep-mapping-"));
+    const program = await runTypeSpecEmitter(defaultLogger, mainFile, outputDir, { "emit-plan": true, ...options });
+    const folder = path.join(outputDir, "test.mapping/2025-01-01");
+    const types = readTypesJson(await readFile(path.join(folder, "types.json"), "utf8"));
+    type PlanEntry = { kind: string; type: string; name?: string; reason?: string; source?: string };
+    const plan = JSON.parse(await readFile(path.join(folder, "plan.json"), "utf8")) as { entries: PlanEntry[] };
+    await rm(outputDir, { recursive: true, force: true });
+    const resources = new Map(
+      types.flatMap((type) => (type.type === TypeBaseKind.ResourceType ? [[type.name, type] as const] : [])),
+    );
+    const functions = types.flatMap((type) => (type.type === TypeBaseKind.ResourceFunctionType ? [`${type.resourceType}:${type.name}`] : []));
+    return { program, resources, functions, plan };
+  }
+
+  it("maps resources, scopes, names and functions as autorest.bicep would", async () => {
+    const { resources, functions, plan } = await emit({});
+
+    expect([...resources.keys()].sort()).toEqual([
+      "Test.Mapping/gateways@2025-01-01",
+      "Test.Mapping/widgets/settings@2025-01-01",
+      "Test.Mapping/widgets/usages@2025-01-01",
+      "Test.Mapping/widgets@2025-01-01",
+    ]);
+    expect(resources.get("Test.Mapping/widgets/usages@2025-01-01")).toMatchObject({ readableScopes: 8, writableScopes: 0 });
+    expect(resources.get("Test.Mapping/gateways@2025-01-01")).toMatchObject({ readableScopes: 8, writableScopes: 0 });
+    expect(plan.entries.find((entry) => entry.type === "Test.Mapping/widgets/settings")?.name).toBe("default");
+
+    expect(functions.sort()).toEqual([
+      "Test.Mapping/widgets/gadgets:reset",
+      "Test.Mapping/widgets:listSecrets",
+      "Test.Mapping/widgets:start",
+      "Test.Mapping:checkNameAvailability",
+    ]);
+
+    expect(plan.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "dropped-resource", type: "Test.Mapping/widgets/snapshots", reason: "it has only a DELETE (no PUT or GET)" }),
+        expect.objectContaining({ kind: "dropped-operation", type: "PUT", reason: 'required header parameter "x-ms-client-region"' }),
+        expect.objectContaining({ kind: "dropped-operation", type: "POST", reason: 'required query parameter "region"' }),
+        expect.objectContaining({ kind: "function", name: "reset", source: "function-owner" }),
+      ]),
+    );
+  });
+
+  it("drops fallback output and reports no fallback diagnostics with fallbacks: none", async () => {
+    const { program, functions, plan } = await emit({ fallbacks: "none" });
+
+    expect(functions).not.toContain("Test.Mapping/widgets/gadgets:reset");
+    expect(program.diagnostics.some((diagnostic) => diagnostic.code === "@azure-tools/typespec-bicep/fallback-used")).toBe(false);
+    const reason = "the action path's parent is not the instance path of a resolved resource";
+    expect(plan.entries).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "dropped-operation", type: "POST", reason })]));
+  });
+
+  it("applies the include, exclude and relax-name-constraints options", async () => {
+    const namePattern = async (options: Record<string, unknown>) => {
+      const outputDir = await mkdtemp(path.join(tmpdir(), "typespec-bicep-mapping-"));
+      await runTypeSpecEmitter(defaultLogger, mainFile, outputDir, options);
+      const types = readTypesJson(await readFile(path.join(outputDir, "test.mapping/2025-01-01/types.json"), "utf8"));
+      await rm(outputDir, { recursive: true, force: true });
+      const widget = types.find((type) => type.type === TypeBaseKind.ResourceType && type.name === "Test.Mapping/widgets@2025-01-01");
+      const gateway = types.find((type) => type.type === TypeBaseKind.ResourceType && type.name === "Test.Mapping/gateways@2025-01-01");
+      if (!widget || widget.type !== TypeBaseKind.ResourceType) {
+        throw new Error("Expected a widget resource");
+      }
+      const body = types[widget.body.index];
+      const name = body.type === TypeBaseKind.ObjectType ? types[body.properties.name.type.index] : undefined;
+      return { pattern: name?.type === TypeBaseKind.StringType ? (name.pattern ?? "") : undefined, hasGateway: gateway !== undefined };
+    };
+
+    expect(await namePattern({})).toEqual({ pattern: "^[a-zA-Z0-9-]{3,24}$", hasGateway: true });
+    expect(await namePattern({ exclude: ["test.mapping/gate*"], "relax-name-constraints": ["Test.Mapping/widgets"] })).toEqual({ pattern: "", hasGateway: false });
   });
 });

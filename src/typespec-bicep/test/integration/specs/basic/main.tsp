@@ -337,6 +337,7 @@ interface DiscriminatedUnionTestTypeOperations {
   createOrUpdate is ArmResourceCreateOrReplaceAsync<DiscriminatedUnionTestType>;
 }
 
+@armResourceOperations
 interface NameAvailabilityOperationGroup {
   /**
    * Checks whether a resource name is available

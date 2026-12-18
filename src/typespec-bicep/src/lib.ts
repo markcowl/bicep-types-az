@@ -3,12 +3,32 @@
 
 import { createTypeSpecLibrary, JSONSchemaType, paramMessage } from "@typespec/compiler";
 
-export type BicepEmitterOptions = Record<string, never>;
+export interface BicepEmitterOptions {
+  /** Resource type patterns (`*` wildcards) to emit even when the filter rules would drop them. */
+  include?: string[];
+  /** Resource type patterns (`*` wildcards) to drop. Takes precedence over `include`. */
+  exclude?: string[];
+  /** `known-issues` (default) enables the route-based fallbacks for tracked library and spec issues; `none` disables them. */
+  fallbacks?: "known-issues" | "none";
+  /** Resource type patterns whose `name` constraints (pattern and length) are dropped, for parity with less constrained swagger. */
+  "relax-name-constraints"?: string[];
+  /** Provider namespace casing overrides, keyed case-insensitively by namespace. */
+  "namespace-casing"?: Record<string, string>;
+  /** Also write `plan.json` per provider version: every kept resource and function with its source, and every dropped item with the reason. */
+  "emit-plan"?: boolean;
+}
 
 const BicepEmitterOptionsSchema: JSONSchemaType<BicepEmitterOptions> = {
   type: "object",
   additionalProperties: false,
-  properties: {},
+  properties: {
+    include: { type: "array", items: { type: "string" }, nullable: true },
+    exclude: { type: "array", items: { type: "string" }, nullable: true },
+    fallbacks: { type: "string", enum: ["known-issues", "none"], nullable: true },
+    "relax-name-constraints": { type: "array", items: { type: "string" }, nullable: true },
+    "namespace-casing": { type: "object", additionalProperties: { type: "string" }, required: [], nullable: true },
+    "emit-plan": { type: "boolean", nullable: true },
+  },
   required: [],
 };
 
@@ -21,28 +41,34 @@ const libDef = {
         default: "No ARM resource types were found in the TypeSpec program. Ensure you are using @azure-tools/typespec-azure-resource-manager decorators.",
       },
     },
-    "missing-provider-namespace": {
-      severity: "warning",
-      messages: {
-        default: paramMessage`Skipping ARM resource '${"resource"}': could not determine its provider namespace (@armProviderNamespace).`,
-      },
-    },
     "missing-api-version": {
       severity: "warning",
       messages: {
         default: paramMessage`Skipping ARM resource '${"resource"}': could not determine its API version. Ensure the resource's namespace declares a 'Versions' enum.`,
       },
     },
-    "no-resource-scopes": {
+    "resource-filtered": {
       severity: "warning",
       messages: {
-        default: paramMessage`Skipping ARM resource '${"resource"}': could not determine any readable or writable scopes from its operations or routes.`,
+        default: paramMessage`Not emitting '${"type"}' at '${"path"}': ${"reason"}`,
       },
     },
-    "unmapped-type-segments": {
+    "operation-skipped": {
       severity: "warning",
       messages: {
-        default: paramMessage`Skipping a route for ARM resource '${"resource"}': could not resolve any resource type segments from its path.`,
+        default: paramMessage`Skipping ${"verb"} '${"path"}': required ${"parameters"} cannot be supplied by Bicep.`,
+      },
+    },
+    "unmapped-path": {
+      severity: "warning",
+      messages: {
+        default: paramMessage`Skipping ${"verb"} '${"path"}': ${"reason"}`,
+      },
+    },
+    "fallback-used": {
+      severity: "warning",
+      messages: {
+        default: paramMessage`${"fallback"} (${"issue"}): ${"detail"}`,
       },
     },
     "emitter-warning": {

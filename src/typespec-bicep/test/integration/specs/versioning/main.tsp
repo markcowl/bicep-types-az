@@ -84,6 +84,7 @@ interface OldAccounts {
   createOrUpdate is ArmResourceCreateOrReplaceSync<OldAccount>;
 }
 
+@armResourceOperations
 interface ProviderActions {
   @added(ApiVersions.current)
   checkNameAvailability is ArmProviderActionSync<

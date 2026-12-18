@@ -3,7 +3,7 @@
 
 import { readFile, readdir, stat, mkdir } from "fs/promises";
 import path from "path";
-import { compile, NodeHost, SourceLocation } from "@typespec/compiler";
+import { compile, NodeHost, Program, SourceLocation } from "@typespec/compiler";
 
 export const extensionDir = path.resolve(`${__dirname}/../../`);
 
@@ -102,7 +102,7 @@ export async function compareDirectories(dir1: string, dir2: string): Promise<{ 
  *
  * This is the TypeSpec equivalent of autorest.bicep's `runAutorest` function.
  */
-export async function runTypeSpecEmitter(logger: ILogger, tspMainFile: string, outputDir: string): Promise<void> {
+export async function runTypeSpecEmitter(logger: ILogger, tspMainFile: string, outputDir: string, emitterOptions: Record<string, unknown> = {}): Promise<Program> {
   const emitterPath = extensionDir;
 
   logger.out(`Compiling ${tspMainFile} -> ${outputDir}\n`);
@@ -115,6 +115,7 @@ export async function runTypeSpecEmitter(logger: ILogger, tspMainFile: string, o
     outputDir,
     options: {
       "@azure-tools/typespec-bicep": {
+        ...emitterOptions,
         "emitter-output-dir": outputDir,
       },
     },
@@ -137,6 +138,8 @@ export async function runTypeSpecEmitter(logger: ILogger, tspMainFile: string, o
       logger.err(`Warning: ${diag.code}: ${typeof diag.message === "string" ? diag.message : diag.message}\n`);
     }
   }
+
+  return program;
 }
 
 /**

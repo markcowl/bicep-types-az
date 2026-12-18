@@ -2,44 +2,29 @@
 // Licensed under the MIT License.
 
 import { describe, expect, it } from "vitest";
-import { ScopeType } from "@azure/bicep-types";
-import type { Enum, Type } from "@typespec/compiler";
-import type { ArmResourceDetails } from "@azure-tools/typespec-azure-resource-manager";
-import type { ArmResourceKind } from "@azure-tools/typespec-azure-resource-manager";
+import { All, ScopeType } from "@azure/bicep-types";
+import type { Enum, Model, Type } from "@typespec/compiler";
+import type { HttpOperation } from "@typespec/http";
 import {
-  getDefaultScopeFromKind,
-  getFullyQualifiedType,
-  getResolvedTypeSegments,
-  getScopeFromPath,
-  getTypeSegmentsFromPath,
-  isResourceInstancePath,
   expandParameterizedSegments,
   extractEnumValues,
+  getConstantValue,
+  getFullyQualifiedType,
+  getScopeFromPath,
+  getTypeSegmentsFromPath,
+  getUnsupportedRequiredParameters,
+  isResourceInstancePath,
+  matchesTypePattern,
+  normalizeListActionName,
+  normalizePath,
 } from "../../src/resource-helpers.js";
+import { collapseDefinitions, ResourceDefinition } from "../../src/resources.js";
 
 function createEnumType(members: Array<{ name: string; value?: string }>): Type {
   return {
     kind: "Enum",
     members: new Map(members.map((member) => [member.name, member])),
   } as unknown as Enum;
-}
-
-function createResourceWithParameter(parameterName: string, parameterType: Type): ArmResourceDetails {
-  return {
-    operations: {
-      lifecycle: {
-        read: {
-          httpOperation: {
-            parameters: {
-              parameters: [{ param: { name: parameterName, type: parameterType } }],
-            },
-          },
-        },
-      },
-      actions: {},
-      lists: {},
-    },
-  } as unknown as ArmResourceDetails;
 }
 
 function createUnionType(variants: Type[]): Type {
@@ -55,6 +40,26 @@ function createStringType(value: string): Type {
 
 function createEnumMemberType(name: string, value?: string): Type {
   return { kind: "EnumMember", name, value } as unknown as Type;
+}
+
+interface TestParameter {
+  type: "path" | "query" | "header" | "cookie";
+  name: string;
+  paramType?: Type;
+  optional?: boolean;
+  defaultValue?: unknown;
+}
+
+function createOperation(parameters: TestParameter[]): HttpOperation {
+  return {
+    parameters: {
+      parameters: parameters.map((parameter) => ({
+        type: parameter.type,
+        name: parameter.name,
+        param: { name: parameter.name, type: parameter.paramType ?? createStringType(""), optional: parameter.optional ?? false, defaultValue: parameter.defaultValue },
+      })),
+    },
+  } as unknown as HttpOperation;
 }
 
 describe("extractEnumValues", () => {
@@ -83,43 +88,35 @@ describe("extractEnumValues", () => {
   });
 });
 
+describe("getConstantValue", () => {
+  it.each<[string, Type, string | undefined]>([
+    ["a string literal", createStringType("default"), "default"],
+    ["a single-member enum", createEnumType([{ name: "Current", value: "current" }]), "current"],
+    ["a single-literal union", createUnionType([createStringType("default")]), "default"],
+    ["a multi-member enum", createEnumType([{ name: "A" }, { name: "B" }]), undefined],
+    ["a string", { kind: "Scalar", name: "string" } as unknown as Type, undefined],
+  ])("returns the constant value of %s", (_, type, expected) => {
+    expect(getConstantValue(type)).toBe(expected);
+  });
+});
+
 describe("expandParameterizedSegments", () => {
   it("expands enum path parameters", () => {
-    const resource = createResourceWithParameter(
-      "recordType",
-      createEnumType([
-        { name: "A", value: "A" },
-        { name: "AAAA", value: "AAAA" },
-      ]),
-    );
+    const operation = createOperation([{ type: "path", name: "recordType", paramType: createEnumType([{ name: "A", value: "A" }, { name: "AAAA", value: "AAAA" }]) }]);
 
-    expect(expandParameterizedSegments(["dnsZones", "{recordType}"], resource)).toEqual([
+    expect(expandParameterizedSegments(["dnsZones", "{recordType}"], [operation])).toEqual([
       ["dnsZones", "A"],
       ["dnsZones", "AAAA"],
     ]);
   });
 
   it("expands multiple parameters as a cartesian product", () => {
-    const resource = {
-      operations: {
-        lifecycle: {
-          read: {
-            httpOperation: {
-              parameters: {
-                parameters: [
-                  { param: { name: "recordType", type: createUnionType([createStringType("A"), createStringType("AAAA")]) } },
-                  { param: { name: "recordClass", type: createEnumType([{ name: "Internet", value: "IN" }, { name: "Chaos", value: "CH" }]) } },
-                ],
-              },
-            },
-          },
-        },
-        actions: {},
-        lists: {},
-      },
-    } as unknown as ArmResourceDetails;
+    const operation = createOperation([
+      { type: "path", name: "recordType", paramType: createUnionType([createStringType("A"), createStringType("AAAA")]) },
+      { type: "path", name: "recordClass", paramType: createEnumType([{ name: "Internet", value: "IN" }, { name: "Chaos", value: "CH" }]) },
+    ]);
 
-    expect(expandParameterizedSegments(["dnsZones", "{recordType}", "{recordClass}"], resource)).toEqual([
+    expect(expandParameterizedSegments(["dnsZones", "{recordType}", "{recordClass}"], [operation])).toEqual([
       ["dnsZones", "A", "IN"],
       ["dnsZones", "A", "CH"],
       ["dnsZones", "AAAA", "IN"],
@@ -128,10 +125,10 @@ describe("expandParameterizedSegments", () => {
   });
 
   it("preserves unresolved parameters and non-parameter segments", () => {
-    const resource = createResourceWithParameter("recordType", { kind: "String" } as unknown as Type);
+    const operation = createOperation([{ type: "path", name: "recordType" }]);
 
-    expect(expandParameterizedSegments(["dnsZones", "{recordType}"], resource)).toEqual([["dnsZones", "{recordType}"]]);
-    expect(expandParameterizedSegments(["dnsZones"], resource)).toEqual([["dnsZones"]]);
+    expect(expandParameterizedSegments(["dnsZones", "{recordType}"], [operation])).toEqual([["dnsZones", "{recordType}"]]);
+    expect(expandParameterizedSegments(["dnsZones"], [operation])).toEqual([["dnsZones"]]);
   });
 });
 
@@ -141,9 +138,14 @@ describe("getScopeFromPath", () => {
     ["/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Storage/storageAccounts/{accountName}", ScopeType.ResourceGroup],
     ["/subscriptions/{subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId}", ScopeType.Subscription],
     ["/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId}", ScopeType.Tenant],
-    ["{scope}/providers/Microsoft.Authorization/roleAssignments/{roleAssignmentId}", ScopeType.Extension],
-    ["/unexpected/path", ScopeType.ResourceGroup],
-  ])("returns %s for %s", (path, expectedScope) => {
+    [
+      "/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.Compute/virtualMachines/{vmName}/providers/Microsoft.Insights/diagnosticSettings/{name}",
+      ScopeType.Extension,
+    ],
+    ["{scope}/providers/Microsoft.Authorization/roleAssignments/{roleAssignmentId}", All],
+    ["/{resourceUri}/providers/Microsoft.Authorization/roleAssignments/{roleAssignmentId}", All],
+    ["/unexpected/path", All],
+  ])("returns the autorest.bicep scope for %s", (path, expectedScope) => {
     expect(getScopeFromPath(path)).toBe(expectedScope);
   });
 });
@@ -166,33 +168,96 @@ describe("resource path helpers", () => {
     expect(getTypeSegmentsFromPath(path)).toEqual(expectedSegments);
   });
 
+  it("compares paths ignoring case and parameter names", () => {
+    expect(normalizePath("/Subscriptions/{subscriptionId}/providers/Test.Rp/widgets/{widgetName}")).toBe(
+      normalizePath("/subscriptions/{sub}/providers/test.rp/Widgets/{name}"),
+    );
+  });
+
   it.each([
-    [["virtualNetworks"], "virtualNetworks", ["virtualNetworks"]],
-    [["virtualNetworks"], "VirtualNetworks", ["virtualNetworks"]],
-    [["virtualNetworks", "subnets"], undefined, ["virtualNetworks", "subnets"]],
-  ])("normalizes resolved segments %j with collection %s", (resolvedTypes, collectionName, expectedSegments) => {
-    expect(getResolvedTypeSegments(resolvedTypes, collectionName)).toEqual(expectedSegments);
+    ["ListKeys", "listKeys"],
+    ["LISTsecrets", "listsecrets"],
+    ["regenerateKey", "regenerateKey"],
+  ])("normalizes the list prefix of %s", (name, expected) => {
+    expect(normalizeListActionName(name)).toBe(expected);
+  });
+
+  it.each([
+    ["Microsoft.Network/dnsZones", "microsoft.network/*", true],
+    ["Microsoft.Network/dnsZones/A", "Microsoft.Network/dnsZones/*", true],
+    ["Microsoft.Network/dnsZones", "Microsoft.Network/dnsZones/*", false],
+  ])("matches %s against %s", (type, pattern, expected) => {
+    expect(matchesTypePattern(type, pattern)).toBe(expected);
+  });
+});
+
+describe("getUnsupportedRequiredParameters", () => {
+  it("allows the ARM contract parameters, optional parameters and parameters with defaults", () => {
+    const operation = createOperation([
+      { type: "path", name: "subscriptionId" },
+      { type: "query", name: "api-version" },
+      { type: "header", name: "Content-Type" },
+      { type: "header", name: "If-Match" },
+      { type: "query", name: "$filter", optional: true },
+      { type: "query", name: "mode", defaultValue: {} },
+    ]);
+    expect(getUnsupportedRequiredParameters(operation)).toEqual([]);
+  });
+
+  it("reports required query and header parameters Bicep cannot supply", () => {
+    const operation = createOperation([
+      { type: "query", name: "api-version" },
+      { type: "query", name: "region" },
+      { type: "header", name: "x-ms-client-tenant-id" },
+    ]);
+    expect(getUnsupportedRequiredParameters(operation)).toEqual(['query parameter "region"', 'header parameter "x-ms-client-tenant-id"']);
   });
 });
 
 describe("resource descriptor helpers", () => {
   it("builds a fully qualified resource type", () => {
-    expect(
-      getFullyQualifiedType({
-        namespace: "Microsoft.Network",
-        typeSegments: ["virtualNetworks", "subnets"],
-        apiVersion: "2024-01-01",
-        readableScopes: ScopeType.ResourceGroup,
-        writableScopes: ScopeType.ResourceGroup,
-      }),
-    ).toBe("Microsoft.Network/virtualNetworks/subnets");
+    expect(getFullyQualifiedType({ namespace: "Microsoft.Network", typeSegments: ["virtualNetworks", "subnets"] })).toBe("Microsoft.Network/virtualNetworks/subnets");
+    expect(getFullyQualifiedType({ namespace: "Microsoft.Network", typeSegments: [] })).toBe("Microsoft.Network");
+  });
+});
+
+describe("collapseDefinitions", () => {
+  const putModel = { kind: "Model", name: "Put" } as unknown as Model;
+  const otherModel = { kind: "Model", name: "Other" } as unknown as Model;
+
+  function definition(path: string, scope: ScopeType, constantName?: string, model: Model = putModel): ResourceDefinition {
+    return {
+      descriptor: { namespace: "Test.Rp", typeSegments: ["widgets"], apiVersion: "2024-01-01", readableScopes: scope, writableScopes: scope, constantName },
+      putModel: model,
+      getModel: model,
+      path,
+      source: "resolved",
+    };
+  }
+
+  it("merges the scopes of one resource exposed at several scopes", () => {
+    const collapsed = collapseDefinitions([
+      definition("/subscriptions/{s}/providers/Test.Rp/widgets/{name}", ScopeType.Subscription),
+      definition("/subscriptions/{s}/resourceGroups/{rg}/providers/Test.Rp/widgets/{name}", ScopeType.ResourceGroup),
+    ]);
+    expect(collapsed).toHaveLength(1);
+    expect(collapsed[0].descriptor.readableScopes).toBe(ScopeType.Subscription | ScopeType.ResourceGroup);
   });
 
-  it.each<[ArmResourceKind | "legacy" | "legacy-extension", ScopeType]>([
-    ["Extension", ScopeType.Extension],
-    ["legacy-extension", ScopeType.ResourceGroup],
-    ["Proxy", ScopeType.ResourceGroup],
-  ])("gets the default scope for %s resources", (kind, expectedScope) => {
-    expect(getDefaultScopeFromKind(kind)).toBe(expectedScope);
+  it("folds constant-name variants with the same bodies into the parameterized definition", () => {
+    const collapsed = collapseDefinitions([
+      definition("/subscriptions/{s}/providers/Test.Rp/widgets/{name}", ScopeType.Subscription),
+      definition("/subscriptions/{s}/providers/Test.Rp/widgets/default", ScopeType.Subscription, "default"),
+    ]);
+    expect(collapsed).toHaveLength(1);
+    expect(collapsed[0].descriptor.constantName).toBeUndefined();
+  });
+
+  it("keeps constant-name variants with different bodies separate", () => {
+    const collapsed = collapseDefinitions([
+      definition("/subscriptions/{s}/providers/Test.Rp/widgets/first", ScopeType.Subscription, "first"),
+      definition("/subscriptions/{s}/providers/Test.Rp/widgets/second", ScopeType.Subscription, "second", otherModel),
+    ]);
+    expect(collapsed.map((item) => item.descriptor.constantName)).toEqual(["first", "second"]);
   });
 });

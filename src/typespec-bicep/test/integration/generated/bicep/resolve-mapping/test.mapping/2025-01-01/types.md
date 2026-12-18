@@ -1,0 +1,93 @@
+# Test.Mapping @ 2025-01-01
+
+## Resource Test.Mapping/gateways@2025-01-01
+* **Readable Scope(s)**: ResourceGroup
+* **Writable Scope(s)**: None
+### Properties
+* **apiVersion**: '2025-01-01' (ReadOnly, DeployTimeConstant): The resource api version
+* **id**: string (ReadOnly, DeployTimeConstant): The resource id
+* **location**: string (Required): The geo-location where the resource lives
+* **name**: string {pattern: "^[a-zA-Z0-9-]{3,24}$"} (Required, DeployTimeConstant): The resource name
+* **properties**: [WidgetProperties](#widgetproperties): The resource-specific properties for this resource.
+* **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
+* **tags**: [Record](#record): Resource tags.
+* **type**: 'Test.Mapping/gateways' (ReadOnly, DeployTimeConstant): The resource type
+
+## Resource Test.Mapping/widgets@2025-01-01
+* **Readable Scope(s)**: ResourceGroup
+* **Writable Scope(s)**: ResourceGroup
+### Properties
+* **apiVersion**: '2025-01-01' (ReadOnly, DeployTimeConstant): The resource api version
+* **id**: string (ReadOnly, DeployTimeConstant): The resource id
+* **location**: string (Required): The geo-location where the resource lives
+* **name**: string {pattern: "^[a-zA-Z0-9-]{3,24}$"} (Required, DeployTimeConstant): The resource name
+* **properties**: [WidgetProperties](#widgetproperties): The resource-specific properties for this resource.
+* **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
+* **tags**: [Record](#record): Resource tags.
+* **type**: 'Test.Mapping/widgets' (ReadOnly, DeployTimeConstant): The resource type
+
+## Resource Test.Mapping/widgets/settings@2025-01-01
+* **Readable Scope(s)**: ResourceGroup
+* **Writable Scope(s)**: ResourceGroup
+### Properties
+* **apiVersion**: '2025-01-01' (ReadOnly, DeployTimeConstant): The resource api version
+* **id**: string (ReadOnly, DeployTimeConstant): The resource id
+* **name**: 'default' (Required, DeployTimeConstant): The resource name
+* **properties**: [WidgetProperties](#widgetproperties): The resource-specific properties for this resource.
+* **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
+* **type**: 'Test.Mapping/widgets/settings' (ReadOnly, DeployTimeConstant): The resource type
+
+## Resource Test.Mapping/widgets/usages@2025-01-01
+* **Readable Scope(s)**: ResourceGroup
+* **Writable Scope(s)**: None
+### Properties
+* **apiVersion**: '2025-01-01' (ReadOnly, DeployTimeConstant): The resource api version
+* **id**: string (ReadOnly, DeployTimeConstant): The resource id
+* **name**: string {pattern: "^[a-zA-Z0-9-]{3,24}$"} (Required, DeployTimeConstant): The resource name
+* **properties**: [WidgetProperties](#widgetproperties): The resource-specific properties for this resource.
+* **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
+* **type**: 'Test.Mapping/widgets/usages' (ReadOnly, DeployTimeConstant): The resource type
+
+## Function checkNameAvailability (Test.Mapping@2025-01-01)
+* **Resource**: Test.Mapping
+* **ApiVersion**: 2025-01-01
+* **Input**: [Secrets](#secrets)
+* **Output**: [Secrets](#secrets)
+
+## Function listSecrets (Test.Mapping/widgets@2025-01-01)
+* **Resource**: Test.Mapping/widgets
+* **ApiVersion**: 2025-01-01
+* **Output**: [Secrets](#secrets)
+
+## Function reset (Test.Mapping/widgets/gadgets@2025-01-01)
+* **Resource**: Test.Mapping/widgets/gadgets
+* **ApiVersion**: 2025-01-01
+* **Output**: [Secrets](#secrets)
+
+## Function start (Test.Mapping/widgets@2025-01-01)
+* **Resource**: Test.Mapping/widgets
+* **ApiVersion**: 2025-01-01
+* **Output**: any
+
+## Record
+### Properties
+### Additional Properties
+* **Additional Properties Type**: string
+
+## Secrets
+### Properties
+* **secret**: string
+
+## SystemData
+### Properties
+* **createdAt**: string: The timestamp of resource creation (UTC).
+* **createdBy**: string: The identity that created the resource.
+* **createdByType**: 'Application' | 'Key' | 'ManagedIdentity' | 'User' | string: The type of identity that created the resource.
+* **lastModifiedAt**: string: The timestamp of resource last modification (UTC)
+* **lastModifiedBy**: string: The identity that last modified the resource.
+* **lastModifiedByType**: 'Application' | 'Key' | 'ManagedIdentity' | 'User' | string: The type of identity that last modified the resource.
+
+## WidgetProperties
+### Properties
+* **value**: string
+
