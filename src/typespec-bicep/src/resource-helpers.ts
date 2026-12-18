@@ -64,8 +64,14 @@ export function getActionTypeSegmentsFromPath(path: string): string[] {
  * Determine scope from an HTTP path by analyzing the path prefix.
  */
 export function getScopeFromPath(path: string): ScopeType {
+  const managementGroupPrefix = /^\/providers\/Microsoft\.Management\/managementGroups\/[^/]+(?=\/|$)/i;
+  const resourcePath = path.replace(managementGroupPrefix, "");
+  if (/\/providers\/[^/]+(?:\/[^/]+\/[^/]+)+\/providers\//i.test(resourcePath)) {
+    return ScopeType.Extension;
+  }
+
   // Management group: /providers/Microsoft.Management/managementGroups/{mgId}/providers/...
-  if (path.match(/\/providers\/Microsoft\.Management\/managementGroups\//i)) {
+  if (managementGroupPrefix.test(path)) {
     return ScopeType.ManagementGroup;
   }
 
