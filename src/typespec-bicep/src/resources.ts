@@ -9,7 +9,7 @@ import { getArmResource, getPublicResourceKind, resolveArmResourceOperations,
 import { getHttpService, getHttpOperation, HttpOperation } from "@typespec/http";
 import { getActionDetails } from "@typespec/rest";
 import { BicepEmitterOptions, $lib } from "./lib.js";
-import { expandParameterizedSegments, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
+import { expandParameterizedSegments, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getProviderActionNameFromPath, getResolvedTypeSegments,
   getScopeFromPath, getTypeSegmentsFromPath, isResourceInstancePath } from "./resource-helpers.js";
 
 /**
@@ -245,7 +245,7 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
 
     const provider = getOrCreateProvider(providers, operationNamespace, apiVersion);
     const action = getActionDetails(program, operation);
-    const operationName = action?.kind === "specified" ? action.name : operation.name;
+    const operationName = getProviderActionNameFromPath(httpOperation.path) ?? (action?.kind === "specified" ? action.name : operation.name);
     const typeSegments = getActionTypeSegmentsFromPath(httpOperation.path);
     const resourceType = [operationNamespace, ...typeSegments].join("/");
 

@@ -10,6 +10,7 @@ import {
   getActionTypeSegmentsFromPath,
   getDefaultScopeFromKind,
   getFullyQualifiedType,
+  getProviderActionNameFromPath,
   getResolvedTypeSegments,
   getScopeFromPath,
   getTypeSegmentsFromPath,
@@ -174,6 +175,15 @@ describe("resource path helpers", () => {
     ["/invalid/path", []],
   ])("extracts action parent type segments from %s", (path, expectedSegments) => {
     expect(getActionTypeSegmentsFromPath(path)).toEqual(expectedSegments);
+  });
+
+  it.each([
+    ["/subscriptions/{subscriptionId}/providers/Microsoft.Example/validate", "validate"],
+    ["/providers/Microsoft.Example/locations/{location}/checkNameAvailability", "checkNameAvailability"],
+    ["/providers/Microsoft.Example", undefined],
+    ["/providers/Microsoft.Example/resources/{name}", undefined],
+  ])("extracts a literal action name from %s", (path, expectedName) => {
+    expect(getProviderActionNameFromPath(path)).toBe(expectedName);
   });
 
   it.each([

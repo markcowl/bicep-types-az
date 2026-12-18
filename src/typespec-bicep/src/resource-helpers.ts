@@ -38,21 +38,23 @@ export function getTypeSegmentsFromPath(path: string): string[] | undefined {
   return typeSegments.length > 0 ? typeSegments : undefined;
 }
 
-export function getActionTypeSegmentsFromPath(path: string): string[] {
+function getProviderRelativePath(path: string): string[] {
   const segments = path.split("/").filter(Boolean);
-  let providerIndex = -1;
   for (let i = segments.length - 1; i >= 0; i--) {
     if (segments[i].toLowerCase() === "providers") {
-      providerIndex = i;
-      break;
+      return segments.slice(i + 2);
     }
   }
-  if (providerIndex < 0 || providerIndex + 3 >= segments.length) {
-    return [];
-  }
+  return [];
+}
 
-  // Exclude the provider namespace (providerIndex + 1) and the trailing action segment.
-  const parentPath = segments.slice(providerIndex + 2, -1);
+export function getProviderActionNameFromPath(path: string): string | undefined {
+  const action = getProviderRelativePath(path).at(-1);
+  return action?.startsWith("{") ? undefined : action;
+}
+
+export function getActionTypeSegmentsFromPath(path: string): string[] {
+  const parentPath = getProviderRelativePath(path).slice(0, -1);
   if (parentPath.length === 0 || parentPath.length % 2 !== 0) {
     return [];
   }

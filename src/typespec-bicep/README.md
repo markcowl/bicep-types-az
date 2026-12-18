@@ -50,8 +50,8 @@ When a resource uses separate PUT request and response models, the emitter combi
 their properties recursively. Input types, constraints, and requiredness come from
 the PUT body; response-only properties remain read-only and request-only properties
 are write-only. Provider actions can be declared in an interface or at namespace
-scope, and honor explicit `@action` names. Action functions retain non-object
-request bodies.
+scope, and use the action segment in the HTTP route when available. Action
+functions retain non-object request bodies.
 
 ## Architecture
 
