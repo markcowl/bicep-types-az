@@ -23,6 +23,16 @@ const config: GeneratorConfig = {
     orbitalplanetarycomputer: true,
     powerbidedicated: true,
     resourceconnector: true,
+    search: true,
+    serialconsole: true,
+    servicefabric: true,
+    servicenetworking: true,
+    signalr: true,
+    sovereign: true,
+    sphere: true,
+    splitio: true,
+    sqlvirtualmachine: true,
+    storageactions: true,
   }
 }
 
