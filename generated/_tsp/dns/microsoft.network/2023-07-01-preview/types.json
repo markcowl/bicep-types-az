@@ -2102,7 +2102,7 @@
   },
   {
     "$type": "ResourceFunctionType",
-    "name": "getByTargetResources",
+    "name": "getDnsResourceReference",
     "resourceType": "Microsoft.Network",
     "apiVersion": "2023-07-01-preview",
     "output": {
