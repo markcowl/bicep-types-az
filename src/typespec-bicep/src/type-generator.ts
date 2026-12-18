@@ -265,8 +265,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     for (const action of resourceActions) {
       const actionType = `${getFullyQualifiedType(action.descriptor)}`;
       let request: TypeReference | undefined;
-      if (action.requestModel) {
-        request = parseType(action.requestModel);
+      if (action.requestType) {
+        request = parseType(action.requestType);
         if (request === undefined) {
           logWarning(`Skipping resource action '${action.actionName}' on '${actionType}': unable to parse its request body type.`);
           continue;
@@ -285,8 +285,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     // Process provider-level operations
     for (const operation of providerOperations) {
       let request: TypeReference | undefined;
-      if (operation.requestModel) {
-        request = parseType(operation.requestModel);
+      if (operation.requestType) {
+        request = parseType(operation.requestType);
         if (request === undefined) {
           logWarning(`Skipping provider operation '${operation.operationName}': unable to parse its request body type.`);
           continue;

@@ -61,6 +61,8 @@ interface Accounts {
   listKeys is ArmResourceActionSync<Account, {}, Keys>;
   @removed(ApiVersions.current)
   listOldKeys is ArmResourceActionSync<Account, {}, Keys>;
+  @added(ApiVersions.current)
+  listByPrefix is ArmResourceActionSync<Account, string, Keys>;
 }
 
 model Keys {
@@ -84,12 +86,12 @@ interface OldAccounts {
   createOrUpdate is ArmResourceCreateOrReplaceSync<OldAccount>;
 }
 
-interface ProviderActions {
-  @added(ApiVersions.current)
-  checkNameAvailability is ArmProviderActionSync<
-    Request = Keys,
-    Response = Keys,
-    Scope = SubscriptionActionScope,
-    Parameters = {}
-  >;
-}
+@added(ApiVersions.current)
+@autoRoute
+@action("checkNameAvailability")
+op checkAvailability is ArmProviderActionSync<
+  Request = Keys,
+  Response = Keys,
+  Scope = SubscriptionActionScope,
+  Parameters = {}
+>;

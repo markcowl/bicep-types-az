@@ -45,6 +45,16 @@ describe("API versioning", () => {
         expect(markdown).toContain(`**${isCurrent ? "newKey" : "oldKey"}**: string`);
         expect(markdown).not.toContain(`**${isCurrent ? "oldKey" : "newKey"}**`);
         expect(markdown.includes("checkNameAvailability")).toBe(isCurrent);
+        expect(markdown).not.toContain("checkAvailability");
+        const prefixLookup = types.find(type => type.type === TypeBaseKind.ResourceFunctionType && type.name === "listByPrefix");
+        if (isCurrent) {
+          if (prefixLookup?.type !== TypeBaseKind.ResourceFunctionType || !prefixLookup.input) {
+            throw new Error("Missing listByPrefix action or request body");
+          }
+          expect(types[prefixLookup.input.index].type).toBe(TypeBaseKind.StringType);
+        } else {
+          expect(prefixLookup).toBeUndefined();
+        }
       }
     } finally {
       await rm(outputDir, { recursive: true, force: true });

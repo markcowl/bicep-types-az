@@ -3,10 +3,11 @@
 
 import { EmitContext, getNamespaceFullName, Model, ModelProperty, Namespace, navigateTypesInNamespace, Operation, Program, Type } from "@typespec/compiler";
 import { ScopeType } from "@azure/bicep-types";
-import { getArmResource, getPublicResourceKind, getResourceOperation, resolveArmResourceOperations,
+import { getArmResource, getPublicResourceKind, resolveArmResourceOperations,
   resolveResourceOperations, ArmResourceDetails, ResolvedResource,
   isSingletonResource, getSingletonResourceKey, getArmResourceOperationData } from "@azure-tools/typespec-azure-resource-manager";
 import { getHttpService, getHttpOperation, HttpOperation } from "@typespec/http";
+import { getActionDetails } from "@typespec/rest";
 import { BicepEmitterOptions, $lib } from "./lib.js";
 import { expandParameterizedSegments, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
   getScopeFromPath, getTypeSegmentsFromPath, isResourceInstancePath } from "./resource-helpers.js";
@@ -42,7 +43,7 @@ export interface ResourceDefinition {
 export interface ResourceActionDefinition {
   actionName: string;
   descriptor: ResourceDescriptor;
-  requestModel?: Model;
+  requestType?: Type;
   responseType?: Type;
 }
 
@@ -54,7 +55,7 @@ export interface ProviderOperationDefinition {
   namespace: string;
   resourceType: string;
   apiVersion: string;
-  requestModel?: Model;
+  requestType?: Type;
   responseType?: Type;
 }
 
@@ -116,10 +117,7 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
   program.reportDiagnostics(diagnostics);
   const providerOperations = httpService.operations
     .filter((operation) => !getArmResourceOperationData(program, operation.operation))
-    .flatMap((operation) => {
-      const resourceOperation = getResourceOperation(program, operation.operation);
-      return resourceOperation ? [resourceOperation] : [];
-    });
+    .filter(({ operation }) => operation.interface || getActionDetails(program, operation));
   const { customResourceRoutes, httpResourceScopes, httpResourcePutModels } = getHttpResourceMetadata(httpService.operations);
 
   /** Discover a single ARM resource's type(s) and record them on its provider. */
@@ -212,7 +210,7 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
             writableScopes: resourcePath.writableScopes,
             constantName: singletonKey,
           },
-          putModel: getOperationRequestModel(resourcePath.resolved?.operations.lifecycle.createOrUpdate?.[0] ?? lifecycle.createOrUpdate)
+          putModel: getOperationRequestModel((resourcePath.resolved?.operations.lifecycle.createOrUpdate?.[0] ?? lifecycle.createOrUpdate)?.httpOperation)
             ?? httpResourcePutModels.get(segments.join("/").toLowerCase())
             ?? model,
           getModel: model,
@@ -228,12 +226,13 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
   }
 
   /** Record a top-level provider operation (e.g. checkNameAvailability) on its provider. */
-  function processProviderOperation(operation: (typeof providerOperations)[number]): void {
-    if (operation.httpOperation.verb !== "post") {
+  function processProviderOperation(httpOperation: HttpOperation): void {
+    if (httpOperation.verb !== "post") {
       return;
     }
 
-    const operationNs = operation.operation.namespace;
+    const { operation } = httpOperation;
+    const operationNs = operation.namespace;
     if (!operationNs) {
       return;
     }
@@ -245,8 +244,9 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
     }
 
     const provider = getOrCreateProvider(providers, operationNamespace, apiVersion);
-    const operationName = operation.name;
-    const typeSegments = getActionTypeSegmentsFromPath(operation.httpOperation.path);
+    const action = getActionDetails(program, operation);
+    const operationName = action?.kind === "specified" ? action.name : operation.name;
+    const typeSegments = getActionTypeSegmentsFromPath(httpOperation.path);
     const resourceType = [operationNamespace, ...typeSegments].join("/");
 
     // Avoid duplicates
@@ -265,8 +265,8 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
       namespace: operationNamespace,
       resourceType,
       apiVersion,
-      requestModel: getOperationRequestModel(operation),
-      responseType: getOperationResponseType(operation),
+      requestType: getOperationRequestType(httpOperation),
+      responseType: getOperationResponseType(httpOperation),
     });
   }
 
@@ -391,7 +391,7 @@ function getHttpResourceMetadata(operations: HttpOperation[]): {
     } else if (operation.verb === "put" || operation.verb === "patch") {
       scopes.writableScopes |= scope;
       if (operation.verb === "put") {
-        const requestModel = getOperationRequestModel({ httpOperation: operation });
+        const requestModel = getOperationRequestModel(operation);
         if (requestModel) {
           httpResourcePutModels.set(key, requestModel);
         }
@@ -514,8 +514,7 @@ function discoverResourceActions(resolved: ResolvedResource, provider: ProviderD
     const actionName = action.path.split("/").filter(Boolean).at(-1);
     if (!actionName || actionName.startsWith("{")) continue;
 
-    const responseType = getOperationResponseType(action);
-    const requestModel = getOperationRequestModel(action);
+    const responseType = getOperationResponseType(action.httpOperation);
 
     const descriptor: ResourceDescriptor = {
       namespace: provider.namespace,
@@ -532,7 +531,7 @@ function discoverResourceActions(resolved: ResolvedResource, provider: ProviderD
     provider.resourceActions.push({
       actionName,
       descriptor,
-      requestModel,
+      requestType: getOperationRequestType(action.httpOperation),
       responseType,
     });
   }
@@ -572,8 +571,8 @@ function getResourceNameProperty(model: Model): ModelProperty | undefined {
 /**
  * Get the response body type from the first successful ARM operation response.
  */
-function getOperationResponseType(action: { httpOperation: HttpOperation }): Type | undefined {
-  for (const response of action.httpOperation.responses) {
+function getOperationResponseType(operation: HttpOperation): Type | undefined {
+  for (const response of operation.responses) {
     const statusCodes = response.statusCodes;
     const isSuccess =
       typeof statusCodes === "number"
@@ -595,10 +594,12 @@ function getOperationResponseType(action: { httpOperation: HttpOperation }): Typ
 /**
  * Get the request body model from an ARM resource operation.
  */
-function getOperationRequestModel(action: { httpOperation: { parameters: { body?: { type?: Type } } } } | undefined): Model | undefined {
-  const body = action?.httpOperation.parameters.body;
-  if (body?.type?.kind === "Model") {
-    return body.type;
-  }
-  return undefined;
+function getOperationRequestModel(operation: HttpOperation | undefined): Model | undefined {
+  const type = operation && getOperationRequestType(operation);
+  return type?.kind === "Model" ? type : undefined;
+}
+
+function getOperationRequestType(operation: HttpOperation): Type | undefined {
+  const type = operation.parameters.body?.type;
+  return type?.kind === "Intrinsic" && type.name === "void" ? undefined : type;
 }
