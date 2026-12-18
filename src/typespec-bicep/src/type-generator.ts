@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { Enum, getDiscriminatedUnionFromInheritance, getDiscriminator, getDoc, getEncode, getFormat, getNamespaceFullName, getLifecycleVisibilityEnum, getMaxItems, getMaxLength,
+import { Enum, resolveEncodedName, getDiscriminatedUnionFromInheritance, getDiscriminator, getDoc, getEncode, getFormat, getNamespaceFullName, getLifecycleVisibilityEnum, getMaxItems, getMaxLength,
   getMaxValue, getMinItems, getMinLength, getMinValue, getPattern, getVisibilityForClass, IntrinsicType, isSecret, Model, ModelProperty,
   NoTarget, Program, Scalar, Type, Union } from "@typespec/compiler";
 import { BicepType, DiscriminatedObjectType, ObjectTypeProperty, ObjectTypePropertyFlags, TypeBaseKind, TypeFactory, TypeReference } from "@azure/bicep-types";
@@ -724,6 +724,12 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
   function getDiscriminatorProperty(model: Model): string | undefined {
     const discriminator = getDiscriminator(program, model);
     if (discriminator) {
+      for (let current: Model | undefined = model; current; current = current.baseModel) {
+        const prop = current.properties.get(discriminator.propertyName);
+        if (prop) {
+          return resolveEncodedName(program, prop, "application/json");
+        }
+      }
       return discriminator.propertyName;
     }
     return undefined;
@@ -756,7 +762,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
 
       // Add the discriminator property to the subtype
       const discriminatorName = discriminatedObjectType.discriminator;
-      const baseDiscriminatorProperty = model.properties.get(discriminatorName);
+      const baseDiscriminatorProperty = model.properties.get(discriminator.propertyName);
       const description = objectType.properties[discriminatorName]?.description ?? (baseDiscriminatorProperty ? getPropertyDescription(baseDiscriminatorProperty) : undefined);
       objectType.properties[discriminatorName] = createObjectTypeProperty(factory.addStringLiteralType(discriminatorValue), ObjectTypePropertyFlags.Required, description);
     }
@@ -888,9 +894,9 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       yield* getAllProperties(model.baseModel, exclude);
     }
 
-    // Include own properties
-    for (const [name, prop] of model.properties) {
-      yield [name, prop];
+    // Include own properties, under their JSON wire names
+    for (const prop of model.properties.values()) {
+      yield [resolveEncodedName(program, prop, "application/json"), prop];
     }
   }
 

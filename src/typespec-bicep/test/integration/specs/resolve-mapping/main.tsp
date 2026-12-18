@@ -69,6 +69,10 @@ model WidgetProperties {
   @encode("base64url")
   token?: bytes;
 
+  /** Properties use their JSON wire name. */
+  @encodedName("application/json", "wire_name")
+  wireName?: string;
+
   /** A nullable secret keeps its sensitivity. */
   @secret
   key?: string | null;

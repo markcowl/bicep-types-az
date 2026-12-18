@@ -254,6 +254,13 @@
         },
         "flags": 0
       },
+      "wire_name": {
+        "type": {
+          "$ref": "#/2"
+        },
+        "flags": 0,
+        "description": "Properties use their JSON wire name."
+      },
       "key": {
         "type": {
           "$ref": "#/21"

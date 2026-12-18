@@ -157,4 +157,5 @@
 * **token**: string
 * **value**: string
 * **weight**: int {minValue: 1, maxValue: 9}: Float bounds are rounded inward to integers.
+* **wire_name**: string: Properties use their JSON wire name.
 
