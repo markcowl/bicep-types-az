@@ -12,6 +12,7 @@ using TypeSpec.Versioning;
 using Azure.ResourceManager;
 
 @armProviderNamespace
+@armCommonTypesVersion("v5")
 @service(#{ title: "Test.Versioning" })
 @versioned(ApiVersions)
 namespace Test.Versioning;
@@ -47,6 +48,11 @@ model NewAccount is ProxyResource<{}> {
   ...ResourceNameParameter<NewAccount, KeyName = "accountName", SegmentName = "newAccounts">;
 }
 
+@added(ApiVersions.current)
+model AccountPerimeter is CommonTypes.NspConfigurationResource<KeyName = "perimeterName">;
+
+alias AccountPerimeterOperations = NspConfigurations<AccountPerimeter, NspConfigurationKeyName = "perimeterName">;
+
 @removed(ApiVersions.current)
 model OldAccount is ProxyResource<{}> {
   ...ResourceNameParameter<OldAccount, KeyName = "accountName", SegmentName = "oldAccounts">;
@@ -75,6 +81,7 @@ model Keys {
 interface NewAccounts {
   get is ArmResourceRead<NewAccount>;
   createOrUpdate is ArmResourceCreateOrReplaceSync<NewAccount>;
+  getPerimeter is AccountPerimeterOperations.Read<NewAccount>;
 }
 
 @removed(ApiVersions.current)

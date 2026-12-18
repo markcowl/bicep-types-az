@@ -34,6 +34,7 @@ describe("API versioning", () => {
         expect(markdown).toContain(`Test.Versioning/accounts@${version}`);
         expect(markdown).toContain(`Test.Versioning/${isCurrent ? "newAccounts" : "oldAccounts"}@${version}`);
         expect(markdown).not.toContain(`Test.Versioning/${isCurrent ? "oldAccounts" : "newAccounts"}@${version}`);
+        expect(markdown.includes(`## Resource Test.Versioning/newAccounts/networkSecurityPerimeterConfigurations@${version}`)).toBe(isCurrent);
         expect(markdown).toContain(`**${isCurrent ? "newProperty" : "oldProperty"}**: string`);
         expect(markdown).not.toContain(`**${isCurrent ? "oldProperty" : "newProperty"}**`);
         expect(markdown).toContain(`**${isCurrent ? "newName" : "oldName"}**: string`);

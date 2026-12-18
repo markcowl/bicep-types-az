@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { EmitContext, getNamespaceFullName, Model, ModelProperty, Namespace, navigateTypesInNamespace, Operation, Program, Type } from "@typespec/compiler";
+import { EmitContext, getNamespaceFullName, getProperty, Model, ModelProperty, Namespace, navigateTypesInNamespace, Operation, Program, Type } from "@typespec/compiler";
 import { ScopeType } from "@azure/bicep-types";
 import { getArmResource, getPublicResourceKind, getResourceOperation, resolveArmResourceOperations,
   resolveResourceOperations, ArmResourceDetails, ResolvedResource,
@@ -217,7 +217,7 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
             ?? httpResourcePutModels.get(segments.join("/").toLowerCase())
             ?? model,
           getModel: model,
-          nameProperty: getResourceNameProperty(model),
+          nameProperty: getProperty(model, "name"),
         };
         provider.resourcesByType[fullyQualifiedType].push(definition);
 
@@ -568,10 +568,6 @@ function getApiVersion(ns: Namespace | undefined): string | undefined {
 /**
  * Get the 'name' property on a resource model.
  */
-function getResourceNameProperty(model: Model): ModelProperty | undefined {
-  return model.properties.get("name");
-}
-
 /**
  * Get the response body type from the first successful ARM operation response.
  */
