@@ -3,10 +3,11 @@
 
 import { EmitContext, getNamespaceFullName, Model, ModelProperty, Namespace, navigateTypesInNamespace, Operation, Program, Type } from "@typespec/compiler";
 import { ScopeType } from "@azure/bicep-types";
-import { getArmResource, getPublicResourceKind, getResourceOperation, resolveArmResourceOperations,
+import { getArmResource, getPublicResourceKind, resolveArmResourceOperations,
   resolveResourceOperations, ArmResourceDetails, ResolvedResource,
   isSingletonResource, getSingletonResourceKey, getArmResourceOperationData } from "@azure-tools/typespec-azure-resource-manager";
 import { getHttpService, getHttpOperation, HttpOperation } from "@typespec/http";
+import { getActionDetails } from "@typespec/rest";
 import { BicepEmitterOptions, $lib } from "./lib.js";
 import { expandParameterizedSegments, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
   getScopeFromPath, getTypeSegmentsFromPath, isResourceInstancePath } from "./resource-helpers.js";
@@ -114,12 +115,9 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
   );
   const [httpService, diagnostics] = getHttpService(program, serviceNamespace);
   program.reportDiagnostics(diagnostics);
-  const providerOperations = httpService.operations
-    .filter((operation) => !getArmResourceOperationData(program, operation.operation))
-    .flatMap((operation) => {
-      const resourceOperation = getResourceOperation(program, operation.operation);
-      return resourceOperation ? [resourceOperation] : [];
-    });
+  const providerOperations = httpService.operations.filter(({ operation }) =>
+    !getArmResourceOperationData(program, operation) && (operation.interface || getActionDetails(program, operation)),
+  );
   const { customResourceRoutes, httpResourceScopes, httpResourcePutModels } = getHttpResourceMetadata(httpService.operations);
 
   /** Discover a single ARM resource's type(s) and record them on its provider. */
@@ -228,12 +226,12 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
   }
 
   /** Record a top-level provider operation (e.g. checkNameAvailability) on its provider. */
-  function processProviderOperation(operation: (typeof providerOperations)[number]): void {
-    if (operation.httpOperation.verb !== "post") {
+  function processProviderOperation(httpOperation: HttpOperation): void {
+    if (httpOperation.verb !== "post") {
       return;
     }
 
-    const operationNs = operation.operation.namespace;
+    const operationNs = httpOperation.operation.namespace;
     if (!operationNs) {
       return;
     }
@@ -245,8 +243,8 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
     }
 
     const provider = getOrCreateProvider(providers, operationNamespace, apiVersion);
-    const operationName = operation.name;
-    const typeSegments = getActionTypeSegmentsFromPath(operation.httpOperation.path);
+    const operationName = httpOperation.operation.name;
+    const typeSegments = getActionTypeSegmentsFromPath(httpOperation.path);
     const resourceType = [operationNamespace, ...typeSegments].join("/");
 
     // Avoid duplicates
@@ -265,8 +263,8 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
       namespace: operationNamespace,
       resourceType,
       apiVersion,
-      requestModel: getOperationRequestModel(operation),
-      responseType: getOperationResponseType(operation),
+      requestModel: getOperationRequestModel({ httpOperation }),
+      responseType: getOperationResponseType({ httpOperation }),
     });
   }
 
@@ -388,13 +386,11 @@ function getHttpResourceMetadata(operations: HttpOperation[]): {
           customResourceRoutes.set(responseModel, existing);
         }
       }
-    } else if (operation.verb === "put" || operation.verb === "patch") {
+    } else if (operation.verb === "put") {
       scopes.writableScopes |= scope;
-      if (operation.verb === "put") {
-        const requestModel = getOperationRequestModel({ httpOperation: operation });
-        if (requestModel) {
-          httpResourcePutModels.set(key, requestModel);
-        }
+      const requestModel = getOperationRequestModel({ httpOperation: operation });
+      if (requestModel) {
+        httpResourcePutModels.set(key, requestModel);
       }
     }
     httpResourceScopes.set(key, scopes);
@@ -438,8 +434,8 @@ function getResourceScopesFromArm(
         readableScopes |= scope;
       }
 
-      // Check for create/update operations (write)
-      if (ops.lifecycle?.createOrUpdate || ops.lifecycle?.update) {
+      // Resource declarations deploy with PUT, not PATCH.
+      if (ops.lifecycle?.createOrUpdate) {
         writableScopes |= scope;
       }
     }
@@ -458,7 +454,7 @@ function getResourceScopesFromArm(
     if (lifecycle.read && readableScopes === ScopeType.None) {
       readableScopes |= defaultScope;
     }
-    if ((lifecycle.createOrUpdate || lifecycle.update) && writableScopes === ScopeType.None) {
+    if (lifecycle.createOrUpdate && writableScopes === ScopeType.None) {
       writableScopes |= defaultScope;
     }
 
@@ -467,13 +463,13 @@ function getResourceScopesFromArm(
 
   // Fall back: use lifecycle operations from ArmResourceDetails
   const hasRead = !!lifecycle.read;
-  const hasWrite = !!lifecycle.createOrUpdate || !!lifecycle.update;
+  const hasWrite = !!lifecycle.createOrUpdate;
 
   // Determine scope from the resource kind and any available path
   let scope = getDefaultScopeFromKind(armResource.kind);
 
   // Refine scope from read operation path if available
-  const firstLifecycleOperation = lifecycle.read ?? lifecycle.createOrUpdate ?? lifecycle.update;
+  const firstLifecycleOperation = lifecycle.read ?? lifecycle.createOrUpdate;
   if (firstLifecycleOperation && armResource.kind !== "Extension") {
     scope = getArmOperationScope(_program, firstLifecycleOperation);
   }
@@ -566,7 +562,7 @@ function getApiVersion(ns: Namespace | undefined): string | undefined {
  * Get the 'name' property on a resource model.
  */
 function getResourceNameProperty(model: Model): ModelProperty | undefined {
-  return model.properties.get("name");
+  return model.properties.get("name") ?? (model.baseModel && getResourceNameProperty(model.baseModel));
 }
 
 /**

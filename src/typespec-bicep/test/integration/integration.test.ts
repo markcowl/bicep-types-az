@@ -29,6 +29,12 @@ describe("API versioning", () => {
         }
         expect(resource.readableScopes).toBe(8);
         expect(resource.writableScopes).toBe(isCurrent ? 8 : 0);
+        expect(types.some((type) =>
+          type.type === TypeBaseKind.ResourceType &&
+          type.name === `Test.Versioning/accounts/privateEndpointConnections@${version}` &&
+          type.readableScopes === 8 &&
+          type.writableScopes === 8,
+        )).toBe(isCurrent);
 
         const markdown = await readFile(path.join(providerDir, version, "types.md"), "utf8");
         expect(markdown).toContain(`Test.Versioning/accounts@${version}`);
@@ -45,6 +51,11 @@ describe("API versioning", () => {
         expect(markdown).toContain(`**${isCurrent ? "newKey" : "oldKey"}**: string`);
         expect(markdown).not.toContain(`**${isCurrent ? "oldKey" : "newKey"}**`);
         expect(markdown.includes("checkNameAvailability")).toBe(isCurrent);
+        expect(types.some((type) =>
+          type.type === TypeBaseKind.ResourceFunctionType &&
+          type.name === "checkAvailabilityAtNamespace" &&
+          type.resourceType === "Test.Versioning",
+        )).toBe(isCurrent);
       }
     } finally {
       await rm(outputDir, { recursive: true, force: true });

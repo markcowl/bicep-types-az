@@ -55,12 +55,26 @@ model OldAccount is ProxyResource<{}> {
 @armResourceOperations
 interface Accounts {
   get is ArmResourceRead<Account>;
+  update is ArmCustomPatchSync<Account, AccountProperties>;
   @added(ApiVersions.current)
   createOrUpdate is ArmResourceCreateOrReplaceSync<Account>;
   @added(ApiVersions.current)
   listKeys is ArmResourceActionSync<Account, {}, Keys>;
   @removed(ApiVersions.current)
   listOldKeys is ArmResourceActionSync<Account, {}, Keys>;
+}
+
+@added(ApiVersions.current)
+@parentResource(Account)
+model PrivateEndpointConnection is PrivateEndpointConnectionResource;
+
+alias PrivateEndpointOperations = PrivateEndpoints<PrivateEndpointConnection>;
+
+@added(ApiVersions.current)
+@armResourceOperations
+interface PrivateEndpointConnections {
+  get is PrivateEndpointOperations.Read<Account>;
+  createOrUpdate is PrivateEndpointOperations.CreateOrUpdateAsync<Account>;
 }
 
 model Keys {
@@ -93,3 +107,11 @@ interface ProviderActions {
     Parameters = {}
   >;
 }
+
+@added(ApiVersions.current)
+@autoRoute
+op checkAvailabilityAtNamespace is ArmProviderActionSync<
+  Request = Keys,
+  Response = Keys,
+  Scope = SubscriptionActionScope
+>;
