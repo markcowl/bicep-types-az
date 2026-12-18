@@ -14,16 +14,18 @@ const rootDir = path.resolve(__dirname, '../../../..');
 
 const args = yargs(hideBin(process.argv)).strict()
   .option('specs-dir', { type: 'string', demandOption: true, desc: 'azure-rest-api-specs checkout with TypeSpec dependencies installed' })
-  .option('correlation', { type: 'string', demandOption: true, desc: 'findings.json from typespec-bicep-parity (folder to TypeSpec project correlation)' })
+  .option('correlation', { type: 'string', default: path.join(rootDir, 'src/generator/tsp-parity/correlation.json'), desc: 'Folder to TypeSpec project correlation (a typespec-bicep-parity findings.json or tsp-parity/correlation.json)' })
   .option('generated-dir', { type: 'string', default: path.join(rootDir, 'generated'), desc: 'Baseline generated folder' })
   .option('emitter-dir', { type: 'string', default: path.join(rootDir, 'src/typespec-bicep'), desc: 'Built typespec-bicep package' })
   .option('out-dir', { type: 'string', default: path.join(os.tmpdir(), 'bicep-tsp-parity'), desc: 'Working and report directory' })
   .option('folders', { type: 'string', desc: 'Comma-separated generated folders to check (default: every folder with compared versions)' })
   .option('fallbacks', { type: 'string', choices: ['known-issues', 'none'], default: 'known-issues' })
   .option('reuse', { type: 'boolean', default: false, desc: 'Reuse existing emitter output in out-dir' })
+  .option('baseline', { type: 'string', desc: 'Accepted differences (from --write-baseline); exit 1 when a folder gains a difference or an error' })
+  .option('write-baseline', { type: 'string', desc: 'Write the differences of this run as the accepted baseline' })
   .parseSync();
 
-type FolderEntry = { folder: string; projects: { dir: string; compileErrors: number }[]; comparedVersions: string[] };
+type FolderEntry = { folder: string; projects: { dir: string }[]; comparedVersions: string[] };
 type FolderResult = {
   folder: string;
   versions: string[];
@@ -158,3 +160,32 @@ for (const [i, entry] of entries.entries()) {
   console.log(`[${i + 1}/${entries.length}] ${entry.folder}: ${r.error ? 'error' : `${r.compared} compared, ${r.changes.length} changes`} (${Math.round((Date.now() - started) / 1000)}s)`);
 }
 console.log(`Wrote ${path.join(args['out-dir'], 'parity.md')}`);
+
+type Baseline = Record<string, string[]>;
+const changeKey = (c: Change) => `${c.kind} ${c.path}${'field' in c ? ` ${c.field}` : ''}${'value' in c ? ` ${c.value}` : ''}`;
+const toBaseline = (list: FolderResult[]): Baseline =>
+  Object.fromEntries(list.map(r => [r.folder, r.error ? ['error'] : [...new Set(r.changes.map(changeKey))].sort()]));
+if (args['write-baseline']) {
+  writeFileSync(args['write-baseline'], JSON.stringify(toBaseline(results), null, 1) + '\n');
+}
+if (args.baseline) {
+  const accepted = JSON.parse(readFileSync(args.baseline, 'utf8')) as Baseline;
+  const current = toBaseline(results);
+  const lines: string[] = [];
+  let regressions = 0;
+  for (const [folder, keys] of Object.entries(current)) {
+    const before = new Set(accepted[folder] ?? []);
+    const added = keys.filter(k => !before.has(k));
+    const fixed = [...before].filter(k => !keys.includes(k));
+    regressions += added.length;
+    if (added.length || fixed.length) {
+      lines.push(`### ${folder}`, ...added.map(k => `- ❌ ${k}`), ...fixed.map(k => `- ✅ ${k}`), '');
+    }
+  }
+  const summary = `# TypeSpec emitter parity vs. baseline\n\n${regressions} new difference(s).\n\n${lines.join('\n')}`;
+  writeFileSync(path.join(args['out-dir'], 'regressions.md'), summary);
+  console.log(summary);
+  if (regressions > 0) {
+    process.exitCode = 1;
+  }
+}

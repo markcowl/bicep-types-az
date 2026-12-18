@@ -237,6 +237,10 @@ export function getProviderDefinitions(provider: Provider, context: ResolveOptio
       drop(type, path, "the provider namespace is a path parameter", resource.type);
       return;
     }
+    if (!namespace || resource.resourceType.types.length === 0) {
+      drop(type, path, "the instance path has no provider namespace and resource type", resource.type);
+      return;
+    }
 
     const lifecycle = resource.operations.lifecycle;
     const instancePath = normalizePath(path);

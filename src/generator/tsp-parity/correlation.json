@@ -1,0 +1,4439 @@
+{
+  "source": "typespec-bicep-parity Report_20261216_arm-bicep-parity (markcowl/azure-rest-api-specs@bicep-parity-report)",
+  "folders": [
+    {
+      "folder": "_tsp/cosmos-db",
+      "projects": [
+        {
+          "dir": "specification/cosmos-db/resource-manager/Microsoft.DocumentDB/DocumentDB"
+        }
+      ],
+      "comparedVersions": [
+        "2026-03-15",
+        "2026-04-01-preview",
+        "2026-07-15",
+        "2026-09-01-preview"
+      ]
+    },
+    {
+      "folder": "_tsp/dns",
+      "projects": [
+        {
+          "dir": "specification/dns/resource-manager/Microsoft.Network/Dns"
+        }
+      ],
+      "comparedVersions": [
+        "2023-07-01-preview"
+      ]
+    },
+    {
+      "folder": "advisor",
+      "projects": [
+        {
+          "dir": "specification/advisor/resource-manager/Microsoft.Advisor/Advisor"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01-preview",
+        "2026-02-01-preview",
+        "2026-03-01-preview",
+        "2026-08-01-preview",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "agricultureplatform",
+      "projects": [
+        {
+          "dir": "specification/agricultureplatform/AgriculturePlatform.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2024-06-01-preview"
+      ]
+    },
+    {
+      "folder": "aiinfraoptimization_0",
+      "projects": [
+        {
+          "dir": "specification/aiinfraoptimization/resource-manager/Microsoft.AIInfraOptimization/AIInfraOptimization"
+        }
+      ],
+      "comparedVersions": [
+        "2026-06-01-preview"
+      ]
+    },
+    {
+      "folder": "alertsmanagement_0",
+      "projects": [
+        {
+          "dir": "specification/alertsmanagement/resource-manager/Microsoft.AlertsManagement/AlertProcessingRules"
+        }
+      ],
+      "comparedVersions": [
+        "2021-08-08"
+      ]
+    },
+    {
+      "folder": "alertsmanagement_2",
+      "projects": [
+        {
+          "dir": "specification/alertsmanagement/resource-manager/Microsoft.AlertsManagement/AlertsManagement"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-25-preview"
+      ]
+    },
+    {
+      "folder": "alertsmanagement_4",
+      "projects": [
+        {
+          "dir": "specification/alertsmanagement/resource-manager/Microsoft.AlertsManagement/PreviewAlertRule"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-01-preview"
+      ]
+    },
+    {
+      "folder": "alertsmanagement_5",
+      "projects": [
+        {
+          "dir": "specification/alertsmanagement/resource-manager/Microsoft.AlertsManagement/PrometheusRuleGroups"
+        }
+      ],
+      "comparedVersions": [
+        "2023-03-01"
+      ]
+    },
+    {
+      "folder": "alertsmanagement_6",
+      "projects": [
+        {
+          "dir": "specification/alertsmanagement/resource-manager/Microsoft.AlertsManagement/TenantActivityLogAlerts"
+        }
+      ],
+      "comparedVersions": [
+        "2023-04-01-preview"
+      ]
+    },
+    {
+      "folder": "anyscale_0",
+      "projects": [
+        {
+          "dir": "specification/anyscale/resource-manager/Anyscale.Platform/platform"
+        }
+      ],
+      "comparedVersions": [
+        "2026-09-01"
+      ]
+    },
+    {
+      "folder": "anyscale_1",
+      "projects": [
+        {
+          "dir": "specification/anyscale/resource-manager/Anyscale.Platform/platform"
+        }
+      ],
+      "comparedVersions": [
+        "2026-09-01"
+      ]
+    },
+    {
+      "folder": "apicenter_0",
+      "projects": [
+        {
+          "dir": "specification/apicenter/resource-manager/Microsoft.ApiCenter/ApiCenter"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-01",
+        "2024-03-15-preview",
+        "2024-06-01-preview"
+      ]
+    },
+    {
+      "folder": "apimanagement_0",
+      "projects": [
+        {
+          "dir": "specification/apimanagement/resource-manager/Microsoft.ApiManagement/AIGateway"
+        }
+      ],
+      "comparedVersions": [
+        "2026-09-01-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "apimanagement_1",
+      "projects": [
+        {
+          "dir": "specification/apimanagement/resource-manager/Microsoft.ApiManagement/ApiManagement"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01-preview"
+      ]
+    },
+    {
+      "folder": "app_0",
+      "projects": [
+        {
+          "dir": "specification/app/resource-manager/Microsoft.App/ContainerApps"
+        }
+      ],
+      "comparedVersions": [
+        "2025-10-02-preview",
+        "2026-01-01",
+        "2026-03-02-preview",
+        "2026-07-01"
+      ]
+    },
+    {
+      "folder": "app_1",
+      "projects": [
+        {
+          "dir": "specification/app/resource-manager/Microsoft.App/SreAgent"
+        }
+      ],
+      "comparedVersions": [
+        "2026-01-01",
+        "2026-07-01"
+      ]
+    },
+    {
+      "folder": "appcomplianceautomation_0",
+      "projects": [
+        {
+          "dir": "specification/appcomplianceautomation/resource-manager/Microsoft.AppComplianceAutomation/AppComplianceAutomation"
+        }
+      ],
+      "comparedVersions": [
+        "2024-06-27"
+      ]
+    },
+    {
+      "folder": "appconfiguration",
+      "projects": [
+        {
+          "dir": "specification/appconfiguration/resource-manager/Microsoft.AppConfiguration/AppConfiguration"
+        }
+      ],
+      "comparedVersions": [
+        "2025-02-01-preview",
+        "2025-06-01-preview",
+        "2025-08-01-preview"
+      ]
+    },
+    {
+      "folder": "applicationinsights",
+      "projects": [
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/AnalyticsItems"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/ComponentAPIs"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/ComponentLinkedStorageAccountApi"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/Components"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/DeletedWorkbookApi"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/Favorites"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/LiveTokenApi"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/WebTestLocation"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/WebTestsApi"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/WorkBookOperations"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/WorkbooksApi"
+        },
+        {
+          "dir": "specification/applicationinsights/resource-manager/Microsoft.Insights/ApplicationInsights/WorkbookTemplatesApi"
+        }
+      ],
+      "comparedVersions": [
+        "2015-05-01",
+        "2020-02-02",
+        "2020-03-01-preview",
+        "2020-11-20",
+        "2021-03-08",
+        "2022-06-15",
+        "2023-06-01"
+      ]
+    },
+    {
+      "folder": "applink",
+      "projects": [
+        {
+          "dir": "specification/applink/AppLink.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2025-08-01-preview",
+        "2026-08-01-preview"
+      ]
+    },
+    {
+      "folder": "attestation",
+      "projects": [
+        {
+          "dir": "specification/attestation/resource-manager/Microsoft.Attestation/Attestation"
+        }
+      ],
+      "comparedVersions": [
+        "2021-06-01"
+      ]
+    },
+    {
+      "folder": "authorization",
+      "projects": [
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/AccessReview"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/AttributeNamespaces"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/Authorization"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/ClassicAdmin"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/DenyAssignment"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/PrivilegedAccess"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/ProviderOperations"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/RoleAssignment"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/RoleDefinitions"
+        },
+        {
+          "dir": "specification/authorization/resource-manager/Microsoft.Authorization/Authorization/RoleManagementAlerts"
+        }
+      ],
+      "comparedVersions": [
+        "2015-07-01",
+        "2021-12-01-preview",
+        "2022-04-01",
+        "2022-05-01-preview",
+        "2022-08-01-preview",
+        "2024-07-01-preview",
+        "2024-09-01-preview",
+        "2025-12-01-preview",
+        "2026-06-01-preview"
+      ]
+    },
+    {
+      "folder": "automation",
+      "projects": [
+        {
+          "dir": "specification/automation/resource-manager/Microsoft.Automation/Automation"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-23"
+      ]
+    },
+    {
+      "folder": "awsconnector",
+      "projects": [
+        {
+          "dir": "specification/awsconnector/AccessAnalyzerAnalyzer.Management"
+        },
+        {
+          "dir": "specification/awsconnector/AcmCertificateSummary.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ApiGatewayRestApi.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ApiGatewayStage.Management"
+        },
+        {
+          "dir": "specification/awsconnector/AppSyncGraphqlApi.Management"
+        },
+        {
+          "dir": "specification/awsconnector/AutoScalingAutoScalingGroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Awsconnector.Management"
+        },
+        {
+          "dir": "specification/awsconnector/CloudFormationStack.Management"
+        },
+        {
+          "dir": "specification/awsconnector/CloudFormationStackSet.Management"
+        },
+        {
+          "dir": "specification/awsconnector/CloudFrontDistribution.Management"
+        },
+        {
+          "dir": "specification/awsconnector/CloudTrailTrail.Management"
+        },
+        {
+          "dir": "specification/awsconnector/CloudWatchAlarm.Management"
+        },
+        {
+          "dir": "specification/awsconnector/CodeBuildProject.Management"
+        },
+        {
+          "dir": "specification/awsconnector/CodeBuildSourceCredentialsInfo.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ConfigServiceConfigurationRecorder.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ConfigServiceConfigurationRecorderStatus.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ConfigServiceDeliveryChannel.Management"
+        },
+        {
+          "dir": "specification/awsconnector/DatabaseMigrationServiceReplicationInstance.Management"
+        },
+        {
+          "dir": "specification/awsconnector/DaxCluster.Management"
+        },
+        {
+          "dir": "specification/awsconnector/DynamoDBContinuousBackupsDescription.Management"
+        },
+        {
+          "dir": "specification/awsconnector/DynamoDBTable.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2AccountAttribute.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Address.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2FlowLog.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Image.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Instance.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2InstanceStatus.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Ipam.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2KeyPair.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2NetworkAcl.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2NetworkInterface.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2RouteTable.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2SecurityGroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Snapshot.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Subnet.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Volume.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2Vpc.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2VPCEndpoint.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Ec2VPCPeeringConnection.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EcrImageDetail.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EcrRepository.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EcsCluster.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EcsService.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EcsTaskDefinition.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EfsFileSystem.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EfsMountTarget.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EksCluster.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EksNodegroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ElasticBeanstalkApplication.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ElasticBeanstalkConfigurationTemplate.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ElasticBeanstalkEnvironment.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ElasticLoadBalancingV2Listener.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ElasticLoadBalancingV2LoadBalancer.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ElasticLoadBalancingV2TargetGroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/ElasticLoadBalancingv2TargetHealthDescription.Management"
+        },
+        {
+          "dir": "specification/awsconnector/EmrCluster.Management"
+        },
+        {
+          "dir": "specification/awsconnector/GuardDutyDetector.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamAccessKeyLastUsed.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamAccessKeyMetadata.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamGroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamInstanceProfile.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamMFADevice.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamPasswordPolicy.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamPolicyVersion.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamRole.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamServerCertificate.Management"
+        },
+        {
+          "dir": "specification/awsconnector/IamVirtualMFADevice.Management"
+        },
+        {
+          "dir": "specification/awsconnector/KmsAlias.Management"
+        },
+        {
+          "dir": "specification/awsconnector/KmsKey.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LambdaFunction.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LambdaFunctionCodeLocation.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LightsailBucket.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LightsailInstance.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LogsLogGroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LogsLogStream.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LogsMetricFilter.Management"
+        },
+        {
+          "dir": "specification/awsconnector/LogsSubscriptionFilter.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Macie2JobSummary.Management"
+        },
+        {
+          "dir": "specification/awsconnector/MacieAllowList.Management"
+        },
+        {
+          "dir": "specification/awsconnector/NetworkFirewallFirewall.Management"
+        },
+        {
+          "dir": "specification/awsconnector/NetworkFirewallFirewallPolicy.Management"
+        },
+        {
+          "dir": "specification/awsconnector/NetworkFirewallRuleGroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/OpenSearchDomainStatus.Management"
+        },
+        {
+          "dir": "specification/awsconnector/OrganizationsAccount.Management"
+        },
+        {
+          "dir": "specification/awsconnector/OrganizationsOrganization.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RdsDBCluster.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RdsDBInstance.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RdsDBSnapshot.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RdsDBSnapshotAttributesResult.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RdsEventSubscription.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RdsExportTask.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RedshiftCluster.Management"
+        },
+        {
+          "dir": "specification/awsconnector/RedshiftClusterParameterGroup.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Route53DomainsDomainSummary.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Route53HostedZone.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Route53ResourceRecordSet.Management"
+        },
+        {
+          "dir": "specification/awsconnector/S3AccessControlPolicy.Management"
+        },
+        {
+          "dir": "specification/awsconnector/S3AccessPoint.Management"
+        },
+        {
+          "dir": "specification/awsconnector/S3Bucket.Management"
+        },
+        {
+          "dir": "specification/awsconnector/S3BucketPolicy.Management"
+        },
+        {
+          "dir": "specification/awsconnector/S3ControlMultiRegionAccessPointPolicyDocument.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SageMakerApp.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SageMakerNotebookInstanceSummary.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SecretsManagerResourcePolicy.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SecretsManagerSecret.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SnsSubscription.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SnsTopic.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SqsQueue.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SsmInstanceInformation.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SsmParameter.Management"
+        },
+        {
+          "dir": "specification/awsconnector/SsmResourceComplianceSummaryItem.Management"
+        },
+        {
+          "dir": "specification/awsconnector/Wafv2LoggingConfiguration.Management"
+        },
+        {
+          "dir": "specification/awsconnector/WafWebACLSummary.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2024-12-01"
+      ]
+    },
+    {
+      "folder": "azure-kusto",
+      "projects": [
+        {
+          "dir": "specification/azure-kusto/resource-manager/Microsoft.Kusto/Kusto"
+        }
+      ],
+      "comparedVersions": [
+        "2025-02-14"
+      ]
+    },
+    {
+      "folder": "azure-native-integrations",
+      "projects": [
+        {
+          "dir": "specification/azure-native-integrations/resource-manager/Kore.AgentPlatform/AgentPlatform"
+        }
+      ],
+      "comparedVersions": [
+        "2026-07-01-preview"
+      ]
+    },
+    {
+      "folder": "azurearcdata_0",
+      "projects": [
+        {
+          "dir": "specification/azurearcdata/resource-manager/Microsoft.AzureArcData/AzureArcData"
+        }
+      ],
+      "comparedVersions": [
+        "2026-03-01-preview"
+      ]
+    },
+    {
+      "folder": "azuredatatransfer_0",
+      "projects": [
+        {
+          "dir": "specification/azuredatatransfer/resource-manager/Microsoft.AzureDataTransfer/AzureDataTransfer"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-11-preview",
+        "2025-05-21",
+        "2025-05-30-preview",
+        "2025-10-10-preview",
+        "2026-02-06-preview",
+        "2026-06-29-preview"
+      ]
+    },
+    {
+      "folder": "azuredependencymap_0",
+      "projects": [
+        {
+          "dir": "specification/azuredependencymap/resource-manager/Microsoft.DependencyMap/DependencyMap"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-31-preview",
+        "2025-05-01-preview",
+        "2025-07-01-preview"
+      ]
+    },
+    {
+      "folder": "azurefleet",
+      "projects": [
+        {
+          "dir": "specification/azurefleet/resource-manager/Microsoft.AzureFleet/AzureFleet"
+        }
+      ],
+      "comparedVersions": [
+        "2023-11-01-preview",
+        "2024-05-01-preview",
+        "2024-11-01",
+        "2026-04-01-preview",
+        "2026-06-01-preview",
+        "2026-08-01"
+      ]
+    },
+    {
+      "folder": "azurelargeinstance",
+      "projects": [
+        {
+          "dir": "specification/azurelargeinstance/resource-manager/Microsoft.AzureLargeInstance/AzureLargeInstance"
+        }
+      ],
+      "comparedVersions": [
+        "2023-07-20-preview",
+        "2024-04-10",
+        "2024-08-01-preview"
+      ]
+    },
+    {
+      "folder": "azureresiliencemanagement",
+      "projects": [
+        {
+          "dir": "specification/azureresiliencemanagement/resource-manager/Microsoft.AzureResilienceManagement/AzureResilienceManagement"
+        }
+      ],
+      "comparedVersions": [
+        "2025-02-01-preview",
+        "2026-03-01-preview",
+        "2026-04-01-preview",
+        "2026-06-01-preview",
+        "2026-08-31-preview",
+        "2026-09-30-preview",
+        "2026-10-01",
+        "2026-10-31-preview",
+        "2026-11-30-preview",
+        "2026-12-30-preview"
+      ]
+    },
+    {
+      "folder": "azurestackhci_0",
+      "projects": [
+        {
+          "dir": "specification/azurestackhci/resource-manager/Microsoft.AzureStackHCI/StackHCI"
+        }
+      ],
+      "comparedVersions": [
+        "2026-02-01",
+        "2026-04-30",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "azurestackhci_1",
+      "projects": [
+        {
+          "dir": "specification/azurestackhci/resource-manager/Microsoft.AzureStackHCI/StackHCIVM"
+        }
+      ],
+      "comparedVersions": [
+        "2024-02-01-preview",
+        "2024-05-01-preview",
+        "2024-08-01-preview",
+        "2024-10-01-preview",
+        "2025-02-01-preview",
+        "2025-04-01-preview",
+        "2025-06-01-preview",
+        "2025-09-01-preview",
+        "2026-02-01-preview",
+        "2026-04-01-preview",
+        "2026-07-01-preview"
+      ]
+    },
+    {
+      "folder": "batch",
+      "projects": [
+        {
+          "dir": "specification/batch/resource-manager/Microsoft.Batch/Batch"
+        }
+      ],
+      "comparedVersions": [
+        "2024-07-01",
+        "2025-06-01",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "billing",
+      "projects": [
+        {
+          "dir": "specification/billing/resource-manager/Microsoft.Billing/Billing"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-01"
+      ]
+    },
+    {
+      "folder": "billingbenefits_0",
+      "projects": [
+        {
+          "dir": "specification/billingbenefits/resource-manager/Microsoft.BillingBenefits/BillingBenefits"
+        }
+      ],
+      "comparedVersions": [
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "billingtrust_0",
+      "projects": [
+        {
+          "dir": "specification/billingtrust/resource-manager/Microsoft.BillingTrust/BillingTrust"
+        }
+      ],
+      "comparedVersions": [
+        "2026-03-17-preview"
+      ]
+    },
+    {
+      "folder": "botservice",
+      "projects": [
+        {
+          "dir": "specification/botservice/resource-manager/Microsoft.BotService/BotService"
+        }
+      ],
+      "comparedVersions": [
+        "2023-09-15-preview"
+      ]
+    },
+    {
+      "folder": "carbon_0",
+      "projects": [
+        {
+          "dir": "specification/carbon/resource-manager/Microsoft.Carbon/Carbon"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-01",
+        "2026-05-01-preview"
+      ]
+    },
+    {
+      "folder": "cdn_0",
+      "projects": [
+        {
+          "dir": "specification/cdn/resource-manager/Microsoft.Cdn/Cdn"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01",
+        "2025-09-01-preview",
+        "2025-12-01",
+        "2026-07-01",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "cdn_1",
+      "projects": [
+        {
+          "dir": "specification/cdn/resource-manager/Microsoft.Cdn/EdgeActions"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01-preview",
+        "2025-12-01-preview",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "certificateregistration",
+      "projects": [
+        {
+          "dir": "specification/certificateregistration/resource-manager/Microsoft.CertificateRegistration/CertificateRegistration"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01"
+      ]
+    },
+    {
+      "folder": "chaos",
+      "projects": [
+        {
+          "dir": "specification/chaos/resource-manager/Microsoft.Chaos/Chaos"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-01",
+        "2026-05-01-preview",
+        "2026-08-01-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "cloudhealth_0",
+      "projects": [
+        {
+          "dir": "specification/cloudhealth/resource-manager/Microsoft.CloudHealth/CloudHealth"
+        }
+      ],
+      "comparedVersions": [
+        "2026-01-01-preview",
+        "2026-05-01-preview",
+        "2026-09-01-preview",
+        "2026-10-01-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "codesigning_0",
+      "projects": [
+        {
+          "dir": "specification/codesigning/resource-manager/Microsoft.CodeSigning/CodeSigning"
+        }
+      ],
+      "comparedVersions": [
+        "2024-02-05-preview",
+        "2024-09-30-preview",
+        "2025-10-13",
+        "2026-05-15-preview"
+      ]
+    },
+    {
+      "folder": "cognitiveservices",
+      "projects": [
+        {
+          "dir": "specification/cognitiveservices/resource-manager/Microsoft.CognitiveServices/CognitiveServices"
+        }
+      ],
+      "comparedVersions": [
+        "2025-10-01-preview",
+        "2025-12-01",
+        "2026-01-15-preview",
+        "2026-03-01",
+        "2026-03-15-preview",
+        "2026-05-01",
+        "2026-05-15-preview",
+        "2026-07-01",
+        "2026-07-15-preview",
+        "2026-09-01",
+        "2026-09-15-preview",
+        "2026-11-01",
+        "2026-11-15-preview"
+      ]
+    },
+    {
+      "folder": "communication_0",
+      "projects": [
+        {
+          "dir": "specification/communication/resource-manager/Microsoft.Communication/Communication"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01",
+        "2026-03-18"
+      ]
+    },
+    {
+      "folder": "communitytraining_0",
+      "projects": [
+        {
+          "dir": "specification/communitytraining/resource-manager/Microsoft.Community/Community"
+        }
+      ],
+      "comparedVersions": [
+        "2023-11-01"
+      ]
+    },
+    {
+      "folder": "compute_0",
+      "projects": [
+        {
+          "dir": "specification/compute/resource-manager/Microsoft.Compute/Bulkactions"
+        }
+      ],
+      "comparedVersions": [
+        "2026-04-06-preview",
+        "2026-06-06",
+        "2026-07-06-preview",
+        "2026-08-06-preview",
+        "2026-09-06-preview",
+        "2026-10-06-preview",
+        "2026-10-16"
+      ]
+    },
+    {
+      "folder": "compute_1",
+      "projects": [
+        {
+          "dir": "specification/compute/resource-manager/Microsoft.Compute/Compute/Compute"
+        },
+        {
+          "dir": "specification/compute/resource-manager/Microsoft.Compute/Compute/ComputeDisk"
+        },
+        {
+          "dir": "specification/compute/resource-manager/Microsoft.Compute/Compute/ComputeGallery"
+        },
+        {
+          "dir": "specification/compute/resource-manager/Microsoft.Compute/Compute/ComputeSku"
+        }
+      ],
+      "comparedVersions": [
+        "2021-07-01",
+        "2024-03-02",
+        "2024-03-03",
+        "2024-11-01",
+        "2025-01-02",
+        "2025-03-03",
+        "2025-04-01",
+        "2025-11-01",
+        "2025-12-03",
+        "2026-03-01",
+        "2026-03-02",
+        "2026-03-03",
+        "2026-04-01"
+      ]
+    },
+    {
+      "folder": "compute_3",
+      "projects": [
+        {
+          "dir": "specification/compute/resource-manager/Microsoft.Compute/Recommender"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-05",
+        "2026-05-05-preview",
+        "2026-09-05-preview",
+        "2026-10-05-preview"
+      ]
+    },
+    {
+      "folder": "compute_4",
+      "projects": [
+        {
+          "dir": "specification/compute/resource-manager/Microsoft.Compute/WorkloadManager"
+        }
+      ],
+      "comparedVersions": [
+        "2026-11-01-preview"
+      ]
+    },
+    {
+      "folder": "computebulkactions",
+      "projects": [
+        {
+          "dir": "specification/computebulkactions/ComputeBulkActions.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2026-02-01-preview"
+      ]
+    },
+    {
+      "folder": "computelimit",
+      "projects": [
+        {
+          "dir": "specification/computelimit/resource-manager/Microsoft.ComputeLimit/ComputeLimit"
+        }
+      ],
+      "comparedVersions": [
+        "2025-08-15",
+        "2026-03-20",
+        "2026-04-30",
+        "2026-06-01",
+        "2026-07-01",
+        "2026-07-31"
+      ]
+    },
+    {
+      "folder": "computeschedule_0",
+      "projects": [
+        {
+          "dir": "specification/computeschedule/resource-manager/Microsoft.ComputeSchedule/ComputeSchedule"
+        }
+      ],
+      "comparedVersions": [
+        "2024-08-15-preview",
+        "2024-10-01",
+        "2025-04-15-preview",
+        "2025-05-01",
+        "2026-01-01-preview",
+        "2026-03-01-preview",
+        "2026-04-15-preview"
+      ]
+    },
+    {
+      "folder": "confidentialledger_0",
+      "projects": [
+        {
+          "dir": "specification/confidentialledger/resource-manager/Microsoft.ConfidentialLedger/ConfidentialLedger"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-10-preview",
+        "2026-02-23",
+        "2026-05-22-preview"
+      ]
+    },
+    {
+      "folder": "confluent_0",
+      "projects": [
+        {
+          "dir": "specification/confluent/resource-manager/Microsoft.Confluent/Confluent"
+        }
+      ],
+      "comparedVersions": [
+        "2024-07-01",
+        "2025-07-17-preview",
+        "2025-08-18-preview",
+        "2026-05-01-preview",
+        "2026-06-02-preview",
+        "2026-10-21-preview"
+      ]
+    },
+    {
+      "folder": "connectedcache_0",
+      "projects": [
+        {
+          "dir": "specification/connectedcache/resource-manager/Microsoft.ConnectedCache/ConnectedCache"
+        }
+      ],
+      "comparedVersions": [
+        "2023-05-01-preview",
+        "2024-11-30-preview",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "consumption",
+      "projects": [
+        {
+          "dir": "specification/consumption/resource-manager/Microsoft.Consumption/Consumption"
+        }
+      ],
+      "comparedVersions": [
+        "2024-08-01",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "containerinstance",
+      "projects": [
+        {
+          "dir": "specification/containerinstance/resource-manager/Microsoft.ContainerInstance/ContainerInstance"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01",
+        "2026-06-01-preview",
+        "2026-07-01",
+        "2026-08-01-preview",
+        "2026-09-01-preview"
+      ]
+    },
+    {
+      "folder": "containerregistry_0",
+      "projects": [
+        {
+          "dir": "specification/containerregistry/resource-manager/Microsoft.ContainerRegistry/Registry"
+        }
+      ],
+      "comparedVersions": [
+        "2025-11-01",
+        "2026-10-15-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "containerregistry_1",
+      "projects": [
+        {
+          "dir": "specification/containerregistry/resource-manager/Microsoft.ContainerRegistry/RegistryTasks"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01-preview"
+      ]
+    },
+    {
+      "folder": "containerservice_0",
+      "projects": [
+        {
+          "dir": "specification/containerservice/resource-manager/Microsoft.ContainerService/aimanager"
+        }
+      ],
+      "comparedVersions": [
+        "2026-09-02-preview"
+      ]
+    },
+    {
+      "folder": "containerservice_1",
+      "projects": [
+        {
+          "dir": "specification/containerservice/resource-manager/Microsoft.ContainerService/aks"
+        }
+      ],
+      "comparedVersions": [
+        "2025-10-01",
+        "2026-01-01",
+        "2026-02-01",
+        "2026-03-01",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-09-02-preview"
+      ]
+    },
+    {
+      "folder": "containerservice_2",
+      "projects": [
+        {
+          "dir": "specification/containerservice/resource-manager/Microsoft.ContainerService/deploymentsafeguards"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-01",
+        "2025-04-02-preview",
+        "2025-05-02-preview",
+        "2025-07-01"
+      ]
+    },
+    {
+      "folder": "containerservice_3",
+      "projects": [
+        {
+          "dir": "specification/containerservice/resource-manager/Microsoft.ContainerService/fleet"
+        }
+      ],
+      "comparedVersions": [
+        "2022-09-02-preview",
+        "2023-03-15-preview",
+        "2023-06-15-preview",
+        "2023-08-15-preview",
+        "2023-10-15",
+        "2024-02-02-preview",
+        "2024-04-01",
+        "2024-05-02-preview",
+        "2025-03-01",
+        "2025-04-01-preview",
+        "2025-08-01-preview",
+        "2026-02-01-preview",
+        "2026-03-02-preview",
+        "2026-06-01",
+        "2026-06-02-preview",
+        "2026-11-01",
+        "2026-11-02-preview"
+      ]
+    },
+    {
+      "folder": "containerservice_4",
+      "projects": [
+        {
+          "dir": "specification/containerservice/resource-manager/Microsoft.ContainerService/nodecustomization"
+        }
+      ],
+      "comparedVersions": [
+        "2025-08-02-preview",
+        "2025-09-02-preview"
+      ]
+    },
+    {
+      "folder": "containerservice_5",
+      "projects": [
+        {
+          "dir": "specification/containerservice/resource-manager/Microsoft.ContainerService/preparedimagespecification"
+        }
+      ],
+      "comparedVersions": [
+        "2026-02-02-preview",
+        "2026-03-02-preview",
+        "2026-04-02-preview",
+        "2026-05-02-preview"
+      ]
+    },
+    {
+      "folder": "containerstorage",
+      "projects": [
+        {
+          "dir": "specification/containerstorage/resource-manager/Microsoft.ContainerStorage/ContainerStorage"
+        }
+      ],
+      "comparedVersions": [
+        "2023-07-01-preview"
+      ]
+    },
+    {
+      "folder": "contosowidgetmanager",
+      "projects": [
+        {
+          "dir": "specification/contosowidgetmanager/Contoso.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2021-10-01-preview",
+        "2021-11-01"
+      ]
+    },
+    {
+      "folder": "cost-management_0",
+      "projects": [
+        {
+          "dir": "specification/cost-management/resource-manager/Microsoft.CostManagement/CostManagement"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "cost-management_1",
+      "projects": [
+        {
+          "dir": "specification/cost-management/resource-manager/Microsoft.CostManagement/PriceEstimation"
+        }
+      ],
+      "comparedVersions": [
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "dashboard_0",
+      "projects": [
+        {
+          "dir": "specification/dashboard/resource-manager/Microsoft.Dashboard/Dashboard"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01-preview",
+        "2025-08-01",
+        "2025-09-01-preview"
+      ]
+    },
+    {
+      "folder": "databasefleetmanager_0",
+      "projects": [
+        {
+          "dir": "specification/databasefleetmanager/resource-manager/Microsoft.DatabaseFleetManager/DatabaseFleetManager"
+        }
+      ],
+      "comparedVersions": [
+        "2025-02-01-preview"
+      ]
+    },
+    {
+      "folder": "databasewatcher_0",
+      "projects": [
+        {
+          "dir": "specification/databasewatcher/resource-manager/Microsoft.DatabaseWatcher/DatabaseWatcher"
+        }
+      ],
+      "comparedVersions": [
+        "2023-09-01-preview",
+        "2024-07-19-preview",
+        "2024-10-01-preview",
+        "2025-01-02"
+      ]
+    },
+    {
+      "folder": "databox",
+      "projects": [
+        {
+          "dir": "specification/databox/resource-manager/Microsoft.DataBox/DataBox"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-01"
+      ]
+    },
+    {
+      "folder": "databoxedge",
+      "projects": [
+        {
+          "dir": "specification/databoxedge/resource-manager/Microsoft.DataBoxEdge/DataBoxEdge"
+        }
+      ],
+      "comparedVersions": [
+        "2023-12-01"
+      ]
+    },
+    {
+      "folder": "databricks",
+      "projects": [
+        {
+          "dir": "specification/databricks/resource-manager/Microsoft.Databricks/Databricks"
+        }
+      ],
+      "comparedVersions": [
+        "2026-01-01"
+      ]
+    },
+    {
+      "folder": "datadog_0",
+      "projects": [
+        {
+          "dir": "specification/datadog/resource-manager/Microsoft.Datadog/Datadog"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-11",
+        "2025-11-03-preview",
+        "2025-12-26-preview"
+      ]
+    },
+    {
+      "folder": "datafactory",
+      "projects": [
+        {
+          "dir": "specification/datafactory/resource-manager/Microsoft.DataFactory/DataFactory"
+        }
+      ],
+      "comparedVersions": [
+        "2018-06-01"
+      ]
+    },
+    {
+      "folder": "datamigration",
+      "projects": [
+        {
+          "dir": "specification/datamigration/resource-manager/Microsoft.DataMigration/DataMigration"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01-preview"
+      ]
+    },
+    {
+      "folder": "dataprotection",
+      "projects": [
+        {
+          "dir": "specification/dataprotection/resource-manager/Microsoft.DataProtection/DataProtection"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-01",
+        "2025-09-01",
+        "2026-03-01",
+        "2026-04-01-preview",
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-31-preview"
+      ]
+    },
+    {
+      "folder": "dell_0",
+      "projects": [
+        {
+          "dir": "specification/dell/resource-manager/Dell.Storage/DellStorage"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-21",
+        "2025-03-21-preview"
+      ]
+    },
+    {
+      "folder": "desktopvirtualization",
+      "projects": [
+        {
+          "dir": "specification/desktopvirtualization/resource-manager/Microsoft.DesktopVirtualization/DesktopVirtualization"
+        }
+      ],
+      "comparedVersions": [
+        "2026-04-16",
+        "2026-09-01-preview"
+      ]
+    },
+    {
+      "folder": "devcenter_0",
+      "projects": [
+        {
+          "dir": "specification/devcenter/resource-manager/Microsoft.DevCenter/DevCenter"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-01-preview",
+        "2025-10-01-preview",
+        "2026-01-01-preview"
+      ]
+    },
+    {
+      "folder": "developerhub",
+      "projects": [
+        {
+          "dir": "specification/developerhub/resource-manager/Microsoft.DevHub/DeveloperHub"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01-preview"
+      ]
+    },
+    {
+      "folder": "deviceprovisioningservices",
+      "projects": [
+        {
+          "dir": "specification/deviceprovisioningservices/resource-manager/Microsoft.Devices/DeviceProvisioningServices"
+        }
+      ],
+      "comparedVersions": [
+        "2025-02-01-preview",
+        "2026-03-01-preview",
+        "2026-06-01-preview",
+        "2026-08-31",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "deviceregistry_0",
+      "projects": [
+        {
+          "dir": "specification/deviceregistry/resource-manager/Microsoft.DeviceRegistry/DeviceRegistry"
+        }
+      ],
+      "comparedVersions": [
+        "2024-09-01-preview",
+        "2024-11-01",
+        "2025-10-01",
+        "2026-03-01-preview",
+        "2026-04-01",
+        "2026-11-01",
+        "2026-11-02-preview"
+      ]
+    },
+    {
+      "folder": "deviceupdate_1",
+      "projects": [
+        {
+          "dir": "specification/deviceupdate/resource-manager/Microsoft.DeviceUpdate/DuDeviceRegistry"
+        }
+      ],
+      "comparedVersions": [
+        "2026-11-02-preview"
+      ]
+    },
+    {
+      "folder": "devopsinfrastructure_0",
+      "projects": [
+        {
+          "dir": "specification/devopsinfrastructure/resource-manager/Microsoft.DevOpsInfrastructure/DevOpsInfrastructure"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-21",
+        "2025-09-20",
+        "2026-04-17-preview",
+        "2026-06-02",
+        "2026-07-03-preview"
+      ]
+    },
+    {
+      "folder": "devtestlabs",
+      "projects": [
+        {
+          "dir": "specification/devtestlabs/resource-manager/Microsoft.DevTestLab/DevTestLabs"
+        }
+      ],
+      "comparedVersions": [
+        "2018-09-15"
+      ]
+    },
+    {
+      "folder": "digitalassets_0",
+      "projects": [
+        {
+          "dir": "specification/digitalassets/resource-manager/Microsoft.DigitalAssets/DigitalAssets"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01-preview"
+      ]
+    },
+    {
+      "folder": "digitalassets_1",
+      "projects": [
+        {
+          "dir": "specification/digitalassets/resource-manager/Microsoft.DigitalAssets/DigitalAssets"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01-preview"
+      ]
+    },
+    {
+      "folder": "discovery",
+      "projects": [
+        {
+          "dir": "specification/discovery/Discovery.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2026-02-01-preview",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "dnsresolver",
+      "projects": [
+        {
+          "dir": "specification/dnsresolver/resource-manager/Microsoft.Network/DnsResolver"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01",
+        "2025-10-01-preview"
+      ]
+    },
+    {
+      "folder": "domainregistration",
+      "projects": [
+        {
+          "dir": "specification/domainregistration/resource-manager/Microsoft.DomainRegistration/DomainRegistration"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01"
+      ]
+    },
+    {
+      "folder": "domainservices",
+      "projects": [
+        {
+          "dir": "specification/domainservices/resource-manager/Microsoft.AAD/DomainServices"
+        }
+      ],
+      "comparedVersions": [
+        "2026-08-31-preview"
+      ]
+    },
+    {
+      "folder": "durabletask_0",
+      "projects": [
+        {
+          "dir": "specification/durabletask/resource-manager/Microsoft.DurableTask/DurableTask"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-01-preview",
+        "2025-04-01-preview",
+        "2025-11-01",
+        "2026-02-01",
+        "2026-05-01-preview",
+        "2026-07-01-preview"
+      ]
+    },
+    {
+      "folder": "dynatrace_0",
+      "projects": [
+        {
+          "dir": "specification/dynatrace/resource-manager/Dynatrace.Observability/DynatraceObservability"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-24"
+      ]
+    },
+    {
+      "folder": "edge_0",
+      "projects": [
+        {
+          "dir": "specification/edge/resource-manager/Microsoft.Edge/configurationmanager"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01",
+        "2025-08-01",
+        "2025-08-15-preview",
+        "2026-03-01",
+        "2026-05-01-preview",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "edge_1",
+      "projects": [
+        {
+          "dir": "specification/edge/resource-manager/Microsoft.Edge/configurations"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01",
+        "2025-08-01",
+        "2026-05-01-preview",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "edge_2",
+      "projects": [
+        {
+          "dir": "specification/edge/resource-manager/Microsoft.Edge/disconnectedOperations"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01-preview",
+        "2026-03-15"
+      ]
+    },
+    {
+      "folder": "edge_4",
+      "projects": [
+        {
+          "dir": "specification/edge/resource-manager/Microsoft.Edge/sites"
+        }
+      ],
+      "comparedVersions": [
+        "2024-02-01-preview",
+        "2025-03-01-preview",
+        "2025-06-01"
+      ]
+    },
+    {
+      "folder": "edgemarketplace_0",
+      "projects": [
+        {
+          "dir": "specification/edgemarketplace/resource-manager/Microsoft.EdgeMarketplace/EdgeMarketplace"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-01",
+        "2025-10-01-preview"
+      ]
+    },
+    {
+      "folder": "edgeoperator_0",
+      "projects": [
+        {
+          "dir": "specification/edgeoperator/resource-manager/Microsoft.EdgeOperator/ObservabilityConfiguration"
+        }
+      ],
+      "comparedVersions": [
+        "2026-06-01-preview"
+      ]
+    },
+    {
+      "folder": "edgeoperator_1",
+      "projects": [
+        {
+          "dir": "specification/edgeoperator/resource-manager/Microsoft.EdgeOperator/SystemConfiguration"
+        }
+      ],
+      "comparedVersions": [
+        "2026-06-01-preview"
+      ]
+    },
+    {
+      "folder": "edgeoperator_2",
+      "projects": [
+        {
+          "dir": "specification/edgeoperator/resource-manager/Microsoft.EdgeOperator/SystemReadiness"
+        }
+      ],
+      "comparedVersions": [
+        "2026-06-01-preview"
+      ]
+    },
+    {
+      "folder": "edgeorder",
+      "projects": [
+        {
+          "dir": "specification/edgeorder/resource-manager/Microsoft.EdgeOrder/EdgeOrder"
+        }
+      ],
+      "comparedVersions": [
+        "2024-02-01"
+      ]
+    },
+    {
+      "folder": "edgezones_0",
+      "projects": [
+        {
+          "dir": "specification/edgezones/resource-manager/Microsoft.EdgeZones/EdgeZones"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-01-preview",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "education",
+      "projects": [
+        {
+          "dir": "specification/education/resource-manager/Microsoft.Education/Education"
+        }
+      ],
+      "comparedVersions": [
+        "2021-12-01-preview"
+      ]
+    },
+    {
+      "folder": "elastic_0",
+      "projects": [
+        {
+          "dir": "specification/elastic/resource-manager/Microsoft.Elastic/Elastic"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01",
+        "2026-03-15-preview"
+      ]
+    },
+    {
+      "folder": "elasticsan",
+      "projects": [
+        {
+          "dir": "specification/elasticsan/resource-manager/Microsoft.ElasticSan/ElasticSan"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01",
+        "2026-05-01-preview"
+      ]
+    },
+    {
+      "folder": "eventhub",
+      "projects": [
+        {
+          "dir": "specification/eventhub/resource-manager/Microsoft.EventHub/Eventhub"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01-preview",
+        "2026-01-01",
+        "2026-07-01-preview"
+      ]
+    },
+    {
+      "folder": "ews_0",
+      "projects": [
+        {
+          "dir": "specification/ews/resource-manager/Microsoft.SecretSyncController/SecretSyncController"
+        }
+      ],
+      "comparedVersions": [
+        "2024-08-21-preview",
+        "2026-09-25-preview"
+      ]
+    },
+    {
+      "folder": "extendedlocation",
+      "projects": [
+        {
+          "dir": "specification/extendedlocation/resource-manager/Microsoft.ExtendedLocation/CustomLocations"
+        }
+      ],
+      "comparedVersions": [
+        "2021-08-31-preview"
+      ]
+    },
+    {
+      "folder": "fabric",
+      "projects": [
+        {
+          "dir": "specification/fabric/resource-manager/Microsoft.Fabric/Fabric"
+        }
+      ],
+      "comparedVersions": [
+        "2023-11-01",
+        "2025-01-15-preview",
+        "2026-09-01-preview"
+      ]
+    },
+    {
+      "folder": "fileshares",
+      "projects": [
+        {
+          "dir": "specification/fileshares/resource-manager/Microsoft.FileShares/FileShares"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01-preview",
+        "2025-09-01-preview",
+        "2026-06-01",
+        "2026-09-01"
+      ]
+    },
+    {
+      "folder": "fist_0",
+      "projects": [
+        {
+          "dir": "specification/fist/resource-manager/Microsoft.IoTFirmwareDefense/IoTFirmwareDefense"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-01-preview",
+        "2025-08-02",
+        "2025-12-01-preview",
+        "2026-06-01-preview",
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "frontdoor",
+      "projects": [
+        {
+          "dir": "specification/frontdoor/resource-manager/Microsoft.Network/FrontDoor"
+        }
+      ],
+      "comparedVersions": [
+        "2025-10-01",
+        "2025-11-01",
+        "2026-04-01"
+      ]
+    },
+    {
+      "folder": "gcpconnector_0",
+      "projects": [
+        {
+          "dir": "specification/gcpconnector/resource-manager/Microsoft.GcpConnector/BigQueryDataset"
+        }
+      ],
+      "comparedVersions": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "folder": "gcpconnector_1",
+      "projects": [
+        {
+          "dir": "specification/gcpconnector/resource-manager/Microsoft.GcpConnector/CloudFunction"
+        }
+      ],
+      "comparedVersions": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "folder": "gcpconnector_2",
+      "projects": [
+        {
+          "dir": "specification/gcpconnector/resource-manager/Microsoft.GcpConnector/ComputeInstance"
+        }
+      ],
+      "comparedVersions": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "folder": "gcpconnector_3",
+      "projects": [
+        {
+          "dir": "specification/gcpconnector/resource-manager/Microsoft.GcpConnector/ContainerClusters"
+        }
+      ],
+      "comparedVersions": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "folder": "gcpconnector_5",
+      "projects": [
+        {
+          "dir": "specification/gcpconnector/resource-manager/Microsoft.GcpConnector/SQLAdminInstances"
+        }
+      ],
+      "comparedVersions": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "folder": "gcpconnector_6",
+      "projects": [
+        {
+          "dir": "specification/gcpconnector/resource-manager/Microsoft.GcpConnector/StorageBucket"
+        }
+      ],
+      "comparedVersions": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "folder": "github-network_0",
+      "projects": [
+        {
+          "dir": "specification/github-network/resource-manager/GitHub.Network/GitHubNetwork"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-01",
+        "2024-04-01-preview",
+        "2024-04-02"
+      ]
+    },
+    {
+      "folder": "guestconfiguration_0",
+      "projects": [
+        {
+          "dir": "specification/guestconfiguration/resource-manager/Microsoft.GuestConfiguration/Assignments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-05"
+      ]
+    },
+    {
+      "folder": "guestconfiguration_3",
+      "projects": [
+        {
+          "dir": "specification/guestconfiguration/resource-manager/Microsoft.GuestConfiguration/Inventory"
+        }
+      ],
+      "comparedVersions": [
+        "2026-03-19-preview"
+      ]
+    },
+    {
+      "folder": "hanaonazure",
+      "projects": [
+        {
+          "dir": "specification/hanaonazure/resource-manager/Microsoft.HanaOnAzure/HanaOnAzure"
+        }
+      ],
+      "comparedVersions": [
+        "2020-02-07-preview"
+      ]
+    },
+    {
+      "folder": "hardwaresecuritymodules",
+      "projects": [
+        {
+          "dir": "specification/hardwaresecuritymodules/resource-manager/Microsoft.HardwareSecurityModules/HardwareSecurityModules"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-31",
+        "2025-12-01-preview"
+      ]
+    },
+    {
+      "folder": "hdinsight",
+      "projects": [
+        {
+          "dir": "specification/hdinsight/resource-manager/Microsoft.HDInsight/HDInsight"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-15-preview"
+      ]
+    },
+    {
+      "folder": "healthbot_0",
+      "projects": [
+        {
+          "dir": "specification/healthbot/resource-manager/Microsoft.HealthBot/HealthBot"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-25",
+        "2025-11-01"
+      ]
+    },
+    {
+      "folder": "healthcareapis",
+      "projects": [
+        {
+          "dir": "specification/healthcareapis/resource-manager/Microsoft.HealthcareApis/HealthcareApis"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-01-preview"
+      ]
+    },
+    {
+      "folder": "healthdataaiservices_0",
+      "projects": [
+        {
+          "dir": "specification/healthdataaiservices/resource-manager/Microsoft.HealthDataAIServices/HealthDataAIServices"
+        }
+      ],
+      "comparedVersions": [
+        "2024-09-20"
+      ]
+    },
+    {
+      "folder": "help",
+      "projects": [
+        {
+          "dir": "specification/help/resource-manager/Microsoft.Help/Help"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-01-preview"
+      ]
+    },
+    {
+      "folder": "horizondb_0",
+      "projects": [
+        {
+          "dir": "specification/horizondb/resource-manager/Microsoft.HorizonDb/HorizonDb"
+        }
+      ],
+      "comparedVersions": [
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "hybridaks_0",
+      "projects": [
+        {
+          "dir": "specification/hybridaks/resource-manager/Microsoft.HybridContainerService/HybridContainerService"
+        }
+      ],
+      "comparedVersions": [
+        "2026-04-01-preview"
+      ]
+    },
+    {
+      "folder": "hybridcompute",
+      "projects": [
+        {
+          "dir": "specification/hybridcompute/resource-manager/Microsoft.HybridCompute/HybridCompute"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-16-preview",
+        "2026-02-12-preview",
+        "2026-06-04-preview",
+        "2026-06-16-preview",
+        "2026-07-15",
+        "2026-09-01"
+      ]
+    },
+    {
+      "folder": "hybridconnectivity_0",
+      "projects": [
+        {
+          "dir": "specification/hybridconnectivity/resource-manager/Microsoft.HybridConnectivity/HybridConnectivity"
+        }
+      ],
+      "comparedVersions": [
+        "2024-12-01",
+        "2027-01-01"
+      ]
+    },
+    {
+      "folder": "hybridkubernetes_0",
+      "projects": [
+        {
+          "dir": "specification/hybridkubernetes/resource-manager/Microsoft.Kubernetes/HybridKubernetes"
+        }
+      ],
+      "comparedVersions": [
+        "2024-12-01-preview",
+        "2025-08-01-preview",
+        "2025-12-01-preview",
+        "2026-02-01-preview",
+        "2026-05-01"
+      ]
+    },
+    {
+      "folder": "imagebuilder",
+      "projects": [
+        {
+          "dir": "specification/imagebuilder/resource-manager/Microsoft.VirtualMachineImages/ImageBuilder"
+        }
+      ],
+      "comparedVersions": [
+        "2025-10-01"
+      ]
+    },
+    {
+      "folder": "impact_0",
+      "projects": [
+        {
+          "dir": "specification/impact/resource-manager/Microsoft.Impact/Impact"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-01-preview",
+        "2026-01-01-preview"
+      ]
+    },
+    {
+      "folder": "informatica_0",
+      "projects": [
+        {
+          "dir": "specification/informatica/resource-manager/Informatica.DataManagement/Informatica"
+        }
+      ],
+      "comparedVersions": [
+        "2023-03-01-preview",
+        "2023-08-20-preview",
+        "2024-05-08",
+        "2024-07-22-preview",
+        "2024-11-29-preview",
+        "2025-11-27"
+      ]
+    },
+    {
+      "folder": "iothub",
+      "projects": [
+        {
+          "dir": "specification/iothub/resource-manager/Microsoft.Devices/IoTHub"
+        }
+      ],
+      "comparedVersions": [
+        "2026-03-01-preview",
+        "2026-05-01-preview",
+        "2026-10-01-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "iotoperations_1",
+      "projects": [
+        {
+          "dir": "specification/iotoperations/resource-manager/Microsoft.IoTOperations/IoTOperations"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01",
+        "2025-04-01",
+        "2025-07-01-preview",
+        "2025-10-01",
+        "2026-03-01",
+        "2026-07-01",
+        "2026-10-01",
+        "2026-12-01-preview"
+      ]
+    },
+    {
+      "folder": "iotoperationsdataprocessor_0",
+      "projects": [
+        {
+          "dir": "specification/iotoperationsdataprocessor/resource-manager/Microsoft.IoTOperationsDataProcessor/IoTOperationsDataProcessor"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-04-preview"
+      ]
+    },
+    {
+      "folder": "iotoperationsmq_0",
+      "projects": [
+        {
+          "dir": "specification/iotoperationsmq/resource-manager/Microsoft.IoTOperationsMQ/IoTOperationsMQ"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-04-preview"
+      ]
+    },
+    {
+      "folder": "iotoperationsorchestrator_0",
+      "projects": [
+        {
+          "dir": "specification/iotoperationsorchestrator/resource-manager/Microsoft.IoTOperationsOrchestrator/IoTOperationsOrchestrator"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-04-preview"
+      ]
+    },
+    {
+      "folder": "keyvault",
+      "projects": [
+        {
+          "dir": "specification/keyvault/resource-manager/Microsoft.KeyVault/KeyVault"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01",
+        "2026-02-01",
+        "2026-05-15",
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "kubernetesconfiguration_0",
+      "projects": [
+        {
+          "dir": "specification/kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/extensions"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01",
+        "2025-03-01"
+      ]
+    },
+    {
+      "folder": "kubernetesconfiguration_1",
+      "projects": [
+        {
+          "dir": "specification/kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/extensionTypes"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01-preview"
+      ]
+    },
+    {
+      "folder": "kubernetesconfiguration_2",
+      "projects": [
+        {
+          "dir": "specification/kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/fluxConfigurations"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-01"
+      ]
+    },
+    {
+      "folder": "kubernetesconfiguration_3",
+      "projects": [
+        {
+          "dir": "specification/kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/kubernetesResources"
+        }
+      ],
+      "comparedVersions": [
+        "2026-07-01-preview"
+      ]
+    },
+    {
+      "folder": "kubernetesconfiguration_6",
+      "projects": [
+        {
+          "dir": "specification/kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/privateLinkScopes"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01-preview"
+      ]
+    },
+    {
+      "folder": "kubernetesconfiguration_7",
+      "projects": [
+        {
+          "dir": "specification/kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/upgradeAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2026-06-15-preview"
+      ]
+    },
+    {
+      "folder": "kubernetesruntime_0",
+      "projects": [
+        {
+          "dir": "specification/kubernetesruntime/resource-manager/Microsoft.KubernetesRuntime/KubernetesRuntime"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-01-preview",
+        "2024-03-01"
+      ]
+    },
+    {
+      "folder": "liftrarize_0",
+      "projects": [
+        {
+          "dir": "specification/liftrarize/resource-manager/ArizeAi.ObservabilityEval/ObservabilityEval"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-01",
+        "2024-10-01-preview"
+      ]
+    },
+    {
+      "folder": "liftrcommvault",
+      "projects": [
+        {
+          "dir": "specification/liftrcommvault/Commvault.ContentStore.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-01-preview",
+        "2025-01-01-preview",
+        "2026-03-01-preview",
+        "2026-05-01-preview",
+        "2026-06-01-preview",
+        "2026-06-02-preview",
+        "2026-07-01-preview",
+        "2026-07-03-preview",
+        "2026-08-01-preview",
+        "2026-09-30",
+        "2026-11-03"
+      ]
+    },
+    {
+      "folder": "liftrhyperexecute_0",
+      "projects": [
+        {
+          "dir": "specification/liftrhyperexecute/resource-manager/LambdaTest.HyperExecute/HyperExecute"
+        }
+      ],
+      "comparedVersions": [
+        "2024-02-01",
+        "2024-02-01-preview"
+      ]
+    },
+    {
+      "folder": "liftrmongodb_0",
+      "projects": [
+        {
+          "dir": "specification/liftrmongodb/resource-manager/MongoDB.Atlas/MongoDBAtlas"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-18-preview",
+        "2025-06-01",
+        "2026-03-01-preview"
+      ]
+    },
+    {
+      "folder": "liftrpinecone_0",
+      "projects": [
+        {
+          "dir": "specification/liftrpinecone/resource-manager/Pinecone.VectorDb/PineconeVectorDb"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-22-preview"
+      ]
+    },
+    {
+      "folder": "liftrqumulo_0",
+      "projects": [
+        {
+          "dir": "specification/liftrqumulo/resource-manager/Qumulo.Storage/QumuloStorage"
+        }
+      ],
+      "comparedVersions": [
+        "2024-06-19",
+        "2025-10-01-preview",
+        "2026-02-17-preview",
+        "2026-04-16"
+      ]
+    },
+    {
+      "folder": "liftrweightsandbiases_0",
+      "projects": [
+        {
+          "dir": "specification/liftrweightsandbiases/resource-manager/Microsoft.WeightsAndBiases/WeightsAndBiases"
+        }
+      ],
+      "comparedVersions": [
+        "2024-09-18",
+        "2024-09-18-preview"
+      ]
+    },
+    {
+      "folder": "loadtestservice_0",
+      "projects": [
+        {
+          "dir": "specification/loadtestservice/resource-manager/Microsoft.LoadTestService/loadtesting"
+        }
+      ],
+      "comparedVersions": [
+        "2022-12-01",
+        "2023-12-01-preview",
+        "2024-12-01-preview"
+      ]
+    },
+    {
+      "folder": "loadtestservice_1",
+      "projects": [
+        {
+          "dir": "specification/loadtestservice/resource-manager/Microsoft.LoadTestService/playwright"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-01-preview",
+        "2025-09-01",
+        "2026-01-01-preview",
+        "2026-02-01-preview",
+        "2026-08-01-preview",
+        "2026-10-01-preview",
+        "2026-11-01-preview",
+        "2026-11-10-preview"
+      ]
+    },
+    {
+      "folder": "logic",
+      "projects": [
+        {
+          "dir": "specification/logic/resource-manager/Microsoft.Logic/Logic"
+        }
+      ],
+      "comparedVersions": [
+        "2026-04-01-preview"
+      ]
+    },
+    {
+      "folder": "machinelearningservices",
+      "projects": [
+        {
+          "dir": "specification/machinelearningservices/resource-manager/Microsoft.MachineLearningServices/MachineLearningServices"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-01-preview",
+        "2025-10-01-preview",
+        "2025-12-01",
+        "2026-01-15-preview",
+        "2026-03-01",
+        "2026-03-15-preview",
+        "2026-05-01",
+        "2026-05-15-preview",
+        "2026-07-01",
+        "2026-07-15-preview",
+        "2026-09-01",
+        "2026-09-15-preview"
+      ]
+    },
+    {
+      "folder": "maintenance",
+      "projects": [
+        {
+          "dir": "specification/maintenance/resource-manager/Microsoft.Maintenance/Maintenance"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-01-preview",
+        "2025-10-01-preview"
+      ]
+    },
+    {
+      "folder": "managednetworkfabric_0",
+      "projects": [
+        {
+          "dir": "specification/managednetworkfabric/resource-manager/Microsoft.ManagedNetworkFabric/ManagedNetworkFabric"
+        }
+      ],
+      "comparedVersions": [
+        "2024-02-15-preview",
+        "2024-06-15-preview",
+        "2025-07-15",
+        "2026-01-15-preview"
+      ]
+    },
+    {
+      "folder": "managedoperations",
+      "projects": [
+        {
+          "dir": "specification/managedoperations/ManagedOps.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-28-preview",
+        "2026-01-06-preview"
+      ]
+    },
+    {
+      "folder": "management_0",
+      "projects": [
+        {
+          "dir": "specification/management/resource-manager/Microsoft.Management/ManagementGroups"
+        }
+      ],
+      "comparedVersions": [
+        "2023-04-01"
+      ]
+    },
+    {
+      "folder": "management_1",
+      "projects": [
+        {
+          "dir": "specification/management/resource-manager/Microsoft.Management/ServiceGroups"
+        }
+      ],
+      "comparedVersions": [
+        "2024-02-01-preview",
+        "2026-08-01"
+      ]
+    },
+    {
+      "folder": "manufacturingplatform",
+      "projects": [
+        {
+          "dir": "specification/manufacturingplatform/Manufacturingplatform.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01"
+      ]
+    },
+    {
+      "folder": "maps",
+      "projects": [
+        {
+          "dir": "specification/maps/resource-manager/Microsoft.Maps/Maps"
+        }
+      ],
+      "comparedVersions": [
+        "2025-10-01-preview"
+      ]
+    },
+    {
+      "folder": "marketplace",
+      "projects": [
+        {
+          "dir": "specification/marketplace/resource-manager/Microsoft.Marketplace/Marketplace"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-01"
+      ]
+    },
+    {
+      "folder": "marketplacecatalog_3",
+      "projects": [
+        {
+          "dir": "specification/marketplacecatalog/resource-manager/Microsoft.Marketplace/Reviews"
+        }
+      ],
+      "comparedVersions": [
+        "2023-01-01-preview"
+      ]
+    },
+    {
+      "folder": "migrate_0",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/AKSAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_1",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/AssessmentProjects"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_10",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/SqlAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_11",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/Waves"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-30-preview",
+        "2025-12-01-preview",
+        "2026-02-01-preview",
+        "2026-06-01-preview",
+        "2026-08-01-preview"
+      ]
+    },
+    {
+      "folder": "migrate_12",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/WebAppAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_13",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/WebAppCompoundAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_14",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.OffAzure/OffAzure"
+        }
+      ],
+      "comparedVersions": [
+        "2024-12-01-preview"
+      ]
+    },
+    {
+      "folder": "migrate_2",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/AvsAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_3",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/BusinessCases"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_4",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/Collectors"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_5",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/ContainerAppsAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-09-preview"
+      ]
+    },
+    {
+      "folder": "migrate_6",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/HeterogenousAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "migrate_7",
+      "projects": [
+        {
+          "dir": "specification/migrate/resource-manager/Microsoft.Migrate/MachineAssessments"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-03-preview"
+      ]
+    },
+    {
+      "folder": "mission_0",
+      "projects": [
+        {
+          "dir": "specification/mission/resource-manager/Microsoft.Mission/Mission"
+        }
+      ],
+      "comparedVersions": [
+        "2024-06-01-preview",
+        "2024-12-01-preview",
+        "2025-05-01-preview",
+        "2025-11-01-preview",
+        "2026-03-01-preview",
+        "2026-04-01",
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "mongocluster",
+      "projects": [
+        {
+          "dir": "specification/mongocluster/resource-manager/Microsoft.DocumentDB/MongoCluster"
+        }
+      ],
+      "comparedVersions": [
+        "2024-03-01-preview",
+        "2024-06-01-preview",
+        "2024-07-01",
+        "2024-10-01-preview",
+        "2025-04-01-preview",
+        "2025-07-01-preview",
+        "2025-08-01-preview",
+        "2025-09-01",
+        "2026-02-01-preview",
+        "2026-06-01",
+        "2026-06-15-preview",
+        "2026-09-01",
+        "2026-10-15-preview"
+      ]
+    },
+    {
+      "folder": "monitor_0",
+      "projects": [
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/DataCollectionRuleConfigurationMetadata"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-01"
+      ]
+    },
+    {
+      "folder": "monitor_1",
+      "projects": [
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/ActionGroupsApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/ActivityLogAlertsApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/ActivityLogsApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/AlertRulesIncidentsApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/AutoScaleApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/DataCollectionApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/DiagnosticsSettings"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/LogProfilesApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/MetricAlertApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/MetricBaselinesApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/MetricsApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/NetworkSecurityPerimeterApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/PrivateLinkScopesApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/ScheduledQueryRuleApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/ServiceDiagnosticsSettingsApi"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/TenantActionGroups"
+        },
+        {
+          "dir": "specification/monitor/resource-manager/Microsoft.Insights/Insights/VmInsightsOnboarding"
+        }
+      ],
+      "comparedVersions": [
+        "2015-04-01",
+        "2016-03-01",
+        "2016-09-01",
+        "2018-11-27-preview",
+        "2019-03-01",
+        "2021-05-01-preview",
+        "2021-10-01",
+        "2022-10-01",
+        "2023-01-01-preview",
+        "2023-06-01-preview",
+        "2024-03-01-preview",
+        "2024-03-11",
+        "2024-10-01-preview",
+        "2025-01-01-preview",
+        "2025-09-01-preview",
+        "2026-01-01"
+      ]
+    },
+    {
+      "folder": "monitoringservice_0",
+      "projects": [
+        {
+          "dir": "specification/monitoringservice/resource-manager/Microsoft.Monitor/Accounts"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-03-preview",
+        "2025-10-03",
+        "2025-10-03-preview",
+        "2026-09-03-preview"
+      ]
+    },
+    {
+      "folder": "monitoringservice_1",
+      "projects": [
+        {
+          "dir": "specification/monitoringservice/resource-manager/Microsoft.Monitor/Agents"
+        }
+      ],
+      "comparedVersions": [
+        "2026-05-01-preview"
+      ]
+    },
+    {
+      "folder": "monitoringservice_2",
+      "projects": [
+        {
+          "dir": "specification/monitoringservice/resource-manager/Microsoft.Monitor/PipelineGroups"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-01-preview",
+        "2025-03-01-preview",
+        "2026-04-01"
+      ]
+    },
+    {
+      "folder": "monitoringservice_3",
+      "projects": [
+        {
+          "dir": "specification/monitoringservice/resource-manager/Microsoft.Monitor/Slis"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01-preview"
+      ]
+    },
+    {
+      "folder": "msi",
+      "projects": [
+        {
+          "dir": "specification/msi/resource-manager/Microsoft.ManagedIdentity/ManagedIdentity"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-30",
+        "2025-05-31-preview"
+      ]
+    },
+    {
+      "folder": "mysql_0",
+      "projects": [
+        {
+          "dir": "specification/mysql/resource-manager/Microsoft.DBforMySQL/FlexibleServers"
+        }
+      ],
+      "comparedVersions": [
+        "2024-12-01-preview",
+        "2024-12-30",
+        "2025-06-01-preview",
+        "2025-12-01-preview"
+      ]
+    },
+    {
+      "folder": "napster",
+      "projects": [
+        {
+          "dir": "specification/napster/Napster.CompanionAPI.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2025-12-24-preview",
+        "2026-08-11"
+      ]
+    },
+    {
+      "folder": "netapp",
+      "projects": [
+        {
+          "dir": "specification/netapp/resource-manager/Microsoft.NetApp/NetApp"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01",
+        "2025-08-01",
+        "2025-09-01",
+        "2025-12-01",
+        "2025-12-15-preview",
+        "2026-01-01",
+        "2026-01-15-preview",
+        "2026-03-01",
+        "2026-03-15-preview",
+        "2026-04-01",
+        "2026-04-15-preview",
+        "2026-05-01",
+        "2026-05-15-preview",
+        "2026-06-01",
+        "2026-06-15-preview",
+        "2026-07-01",
+        "2026-07-15-preview",
+        "2026-08-01",
+        "2026-08-15-preview",
+        "2026-09-01",
+        "2026-09-15-preview"
+      ]
+    },
+    {
+      "folder": "network",
+      "projects": [
+        {
+          "dir": "specification/network/resource-manager/Microsoft.Network/Network"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01",
+        "2025-07-01",
+        "2025-09-01",
+        "2026-01-01",
+        "2026-03-01",
+        "2026-05-01"
+      ]
+    },
+    {
+      "folder": "networkcloud_0",
+      "projects": [
+        {
+          "dir": "specification/networkcloud/resource-manager/Microsoft.NetworkCloud/NetworkCloud"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01",
+        "2026-01-01-preview",
+        "2026-05-01-preview",
+        "2026-07-01",
+        "2026-08-01-preview"
+      ]
+    },
+    {
+      "folder": "networkfunction",
+      "projects": [
+        {
+          "dir": "specification/networkfunction/resource-manager/Microsoft.NetworkFunction/TrafficCollector"
+        }
+      ],
+      "comparedVersions": [
+        "2022-11-01"
+      ]
+    },
+    {
+      "folder": "networksecurity_0",
+      "projects": [
+        {
+          "dir": "specification/networksecurity/resource-manager/Microsoft.NetworkSecurity/agentFabric"
+        }
+      ],
+      "comparedVersions": [
+        "2026-04-16-preview",
+        "2026-07-21-preview",
+        "2026-10-07-preview",
+        "2026-11-01-preview",
+        "2026-11-02-preview",
+        "2026-11-03-preview"
+      ]
+    },
+    {
+      "folder": "networksecurity_1",
+      "projects": [
+        {
+          "dir": "specification/networksecurity/resource-manager/Microsoft.NetworkSecurity/neuroShield"
+        }
+      ],
+      "comparedVersions": [
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "newrelic_0",
+      "projects": [
+        {
+          "dir": "specification/newrelic/resource-manager/NewRelic.Observability/NewRelicObservability"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01-preview",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "nginx_0",
+      "projects": [
+        {
+          "dir": "specification/nginx/resource-manager/Nginx.NginxPlus/NginxPlus"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01-preview",
+        "2025-11-01"
+      ]
+    },
+    {
+      "folder": "notificationhubs",
+      "projects": [
+        {
+          "dir": "specification/notificationhubs/resource-manager/Microsoft.NotificationHubs/NotificationHubs"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-01-preview"
+      ]
+    },
+    {
+      "folder": "onlineexperimentation_0",
+      "projects": [
+        {
+          "dir": "specification/onlineexperimentation/resource-manager/Microsoft.OnlineExperimentation/OnlineExperimentation"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-31-preview",
+        "2025-08-01-preview"
+      ]
+    },
+    {
+      "folder": "operationalinsights",
+      "projects": [
+        {
+          "dir": "specification/operationalinsights/resource-manager/Microsoft.OperationalInsights/OperationalInsights"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-01",
+        "2026-03-01"
+      ]
+    },
+    {
+      "folder": "oracle_0",
+      "projects": [
+        {
+          "dir": "specification/oracle/resource-manager/Oracle.Database/OracleDatabase"
+        }
+      ],
+      "comparedVersions": [
+        "2023-09-01",
+        "2024-06-01",
+        "2024-06-01-preview",
+        "2024-08-01-preview",
+        "2024-10-01-preview",
+        "2024-12-01-preview",
+        "2025-01-01-preview",
+        "2025-03-01",
+        "2025-04-01-preview",
+        "2025-06-01-preview",
+        "2025-07-01-preview",
+        "2025-08-01-preview",
+        "2025-08-15-preview",
+        "2025-09-01",
+        "2025-11-01-preview",
+        "2025-11-15-preview",
+        "2025-12-01-preview",
+        "2026-01-01-preview",
+        "2026-02-01-preview",
+        "2026-03-01-preview",
+        "2026-04-01-preview",
+        "2026-05-01-preview",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "orbitalplanetarycomputer",
+      "projects": [
+        {
+          "dir": "specification/orbitalplanetarycomputer/Orbital.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2024-01-31-preview",
+        "2025-02-11-preview",
+        "2026-04-15"
+      ]
+    },
+    {
+      "folder": "paloaltonetworks_0",
+      "projects": [
+        {
+          "dir": "specification/paloaltonetworks/resource-manager/PaloAltoNetworks.Cloudngfw/Cloudngfw"
+        }
+      ],
+      "comparedVersions": [
+        "2025-10-08",
+        "2026-01-26-preview",
+        "2026-05-11-preview",
+        "2026-06-01",
+        "2026-07-29-preview",
+        "2026-08-27-preview",
+        "2026-09-25-preview"
+      ]
+    },
+    {
+      "folder": "peering",
+      "projects": [
+        {
+          "dir": "specification/peering/resource-manager/Microsoft.Peering/Peering"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01"
+      ]
+    },
+    {
+      "folder": "platformvalidation_0",
+      "projects": [
+        {
+          "dir": "specification/platformvalidation/resource-manager/Microsoft.PlatformValidation/PlatformValidation"
+        }
+      ],
+      "comparedVersions": [
+        "2026-08-01-preview"
+      ]
+    },
+    {
+      "folder": "playwrighttesting",
+      "projects": [
+        {
+          "dir": "specification/playwrighttesting/PlaywrightTesting.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2024-12-01"
+      ]
+    },
+    {
+      "folder": "policyinsights",
+      "projects": [
+        {
+          "dir": "specification/policyinsights/resource-manager/Microsoft.PolicyInsights/PolicyInsights/PolicyInsightsApi"
+        },
+        {
+          "dir": "specification/policyinsights/resource-manager/Microsoft.PolicyInsights/PolicyInsights/PolicyTrackedResourcesApi"
+        }
+      ],
+      "comparedVersions": [
+        "2018-07-01-preview",
+        "2024-10-01"
+      ]
+    },
+    {
+      "folder": "portal",
+      "projects": [
+        {
+          "dir": "specification/portal/resource-manager/Microsoft.Portal/Portal"
+        }
+      ],
+      "comparedVersions": [
+        "2020-09-01-preview",
+        "2022-12-01-preview",
+        "2025-04-01-preview"
+      ]
+    },
+    {
+      "folder": "portalservices_0",
+      "projects": [
+        {
+          "dir": "specification/portalservices/resource-manager/Microsoft.PortalServices/copilotSettings"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-01-preview"
+      ]
+    },
+    {
+      "folder": "portalservices_1",
+      "projects": [
+        {
+          "dir": "specification/portalservices/resource-manager/Microsoft.PortalServices/extensions"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-01-preview",
+        "2025-11-01"
+      ]
+    },
+    {
+      "folder": "postgresql",
+      "projects": [
+        {
+          "dir": "specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/PostgreSql"
+        }
+      ],
+      "comparedVersions": [
+        "2025-08-01",
+        "2026-01-01-preview",
+        "2026-04-01-preview",
+        "2026-07-01-preview",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "postgresqlhsc",
+      "projects": [
+        {
+          "dir": "specification/postgresqlhsc/resource-manager/Microsoft.DBforPostgreSQL/PostgresqlHsc"
+        }
+      ],
+      "comparedVersions": [
+        "2023-03-02-preview"
+      ]
+    },
+    {
+      "folder": "powerbidedicated",
+      "projects": [
+        {
+          "dir": "specification/powerbidedicated/resource-manager/Microsoft.PowerBIdedicated/PowerBIDedicated"
+        }
+      ],
+      "comparedVersions": [
+        "2021-01-01"
+      ]
+    },
+    {
+      "folder": "powerplatform",
+      "projects": [
+        {
+          "dir": "specification/powerplatform/resource-manager/Microsoft.PowerPlatform/PowerPlatform"
+        }
+      ],
+      "comparedVersions": [
+        "2020-10-30-preview"
+      ]
+    },
+    {
+      "folder": "privatedns",
+      "projects": [
+        {
+          "dir": "specification/privatedns/resource-manager/Microsoft.Network/PrivateDns"
+        }
+      ],
+      "comparedVersions": [
+        "2024-06-01",
+        "2026-06-01-preview"
+      ]
+    },
+    {
+      "folder": "professionalservice",
+      "projects": [
+        {
+          "dir": "specification/professionalservice/resource-manager/Microsoft.ProfessionalService/ProfessionalService"
+        }
+      ],
+      "comparedVersions": [
+        "2026-05-01"
+      ]
+    },
+    {
+      "folder": "programenrollment_0",
+      "projects": [
+        {
+          "dir": "specification/programenrollment/resource-manager/Microsoft.ProgramEnrollment/ProgramEnrollment"
+        }
+      ],
+      "comparedVersions": [
+        "2026-03-01-preview"
+      ]
+    },
+    {
+      "folder": "programmableconnectivity",
+      "projects": [
+        {
+          "dir": "specification/programmableconnectivity/ProgrammableConnectivity.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2024-01-15-preview",
+        "2025-03-30-preview"
+      ]
+    },
+    {
+      "folder": "providerhub_0",
+      "projects": [
+        {
+          "dir": "specification/providerhub/resource-manager/Microsoft.ProviderHub/ProviderHub"
+        }
+      ],
+      "comparedVersions": [
+        "2024-09-01",
+        "2025-10-01",
+        "2026-09-01-preview",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "purestorage_0",
+      "projects": [
+        {
+          "dir": "specification/purestorage/resource-manager/PureStorage.Block/PureStorageBlock"
+        }
+      ],
+      "comparedVersions": [
+        "2024-10-01-preview",
+        "2024-11-01",
+        "2024-11-01-preview",
+        "2026-01-01-preview",
+        "2026-03-01-preview",
+        "2026-05-01-preview",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "purview",
+      "projects": [
+        {
+          "dir": "specification/purview/resource-manager/Microsoft.Purview/Purview"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-01-preview"
+      ]
+    },
+    {
+      "folder": "quantum_0",
+      "projects": [
+        {
+          "dir": "specification/quantum/resource-manager/Microsoft.Quantum/Quantum"
+        }
+      ],
+      "comparedVersions": [
+        "2025-12-15-preview",
+        "2026-06-15-preview"
+      ]
+    },
+    {
+      "folder": "quota",
+      "projects": [
+        {
+          "dir": "specification/quota/resource-manager/Microsoft.Quota/Quota"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01",
+        "2026-09-01-preview"
+      ]
+    },
+    {
+      "folder": "recoveryservices",
+      "projects": [
+        {
+          "dir": "specification/recoveryservices/resource-manager/Microsoft.RecoveryServices/RecoveryServices"
+        }
+      ],
+      "comparedVersions": [
+        "2025-02-01",
+        "2025-08-01",
+        "2026-01-01",
+        "2026-02-01",
+        "2026-03-31-preview",
+        "2026-05-01",
+        "2026-05-31-preview",
+        "2026-07-01",
+        "2026-08-31-preview",
+        "2026-10-31-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "recoveryservicesbackup",
+      "projects": [
+        {
+          "dir": "specification/recoveryservicesbackup/resource-manager/Microsoft.RecoveryServices/RecoveryServicesBackup"
+        }
+      ],
+      "comparedVersions": [
+        "2025-02-01",
+        "2025-08-01",
+        "2026-01-01",
+        "2026-01-31-preview",
+        "2026-02-01",
+        "2026-03-31-preview",
+        "2026-05-01",
+        "2026-05-31-preview",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-08-31-preview",
+        "2026-10-01",
+        "2026-10-31-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "recoveryservicesdatareplication",
+      "projects": [
+        {
+          "dir": "specification/recoveryservicesdatareplication/resource-manager/Microsoft.DataReplication/DataReplication"
+        }
+      ],
+      "comparedVersions": [
+        "2024-09-01",
+        "2026-05-01"
+      ]
+    },
+    {
+      "folder": "recoveryservicessiterecovery",
+      "projects": [
+        {
+          "dir": "specification/recoveryservicessiterecovery/resource-manager/Microsoft.RecoveryServices/SiteRecovery"
+        }
+      ],
+      "comparedVersions": [
+        "2025-08-01",
+        "2026-01-01",
+        "2026-02-01",
+        "2026-03-31-preview",
+        "2026-05-01",
+        "2026-05-31-preview",
+        "2026-07-01",
+        "2026-08-31-preview",
+        "2026-10-31-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "redhatopenshift_0",
+      "projects": [
+        {
+          "dir": "specification/redhatopenshift/resource-manager/Microsoft.RedHatOpenShift/hcpopenshiftclusters"
+        }
+      ],
+      "comparedVersions": [
+        "2024-06-10-preview",
+        "2025-12-23-preview",
+        "2026-06-30-preview",
+        "2026-09-01-preview",
+        "2026-10-01"
+      ]
+    },
+    {
+      "folder": "redhatopenshift_1",
+      "projects": [
+        {
+          "dir": "specification/redhatopenshift/resource-manager/Microsoft.RedHatOpenShift/OpenShiftClusters"
+        }
+      ],
+      "comparedVersions": [
+        "2025-07-25"
+      ]
+    },
+    {
+      "folder": "redis",
+      "projects": [
+        {
+          "dir": "specification/redis/resource-manager/Microsoft.Cache/Redis"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01",
+        "2025-08-01-preview"
+      ]
+    },
+    {
+      "folder": "redisenterprise",
+      "projects": [
+        {
+          "dir": "specification/redisenterprise/resource-manager/Microsoft.Cache/RedisEnterprise"
+        }
+      ],
+      "comparedVersions": [
+        "2025-08-01-preview",
+        "2026-02-01-preview",
+        "2026-05-01-preview",
+        "2026-06-01-preview",
+        "2026-09-01",
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "relationships_0",
+      "projects": [
+        {
+          "dir": "specification/relationships/resource-manager/Microsoft.Relationships/Relationships"
+        }
+      ],
+      "comparedVersions": [
+        "2023-09-01-preview",
+        "2026-03-01-preview",
+        "2026-08-01"
+      ]
+    },
+    {
+      "folder": "relay",
+      "projects": [
+        {
+          "dir": "specification/relay/resource-manager/Microsoft.Relay/Relay"
+        }
+      ],
+      "comparedVersions": [
+        "2024-01-01",
+        "2026-01-01",
+        "2026-07-01-preview"
+      ]
+    },
+    {
+      "folder": "reservations",
+      "projects": [
+        {
+          "dir": "specification/reservations/resource-manager/Microsoft.Capacity/Reservations/Quota"
+        },
+        {
+          "dir": "specification/reservations/resource-manager/Microsoft.Capacity/Reservations/Reservations"
+        }
+      ],
+      "comparedVersions": [
+        "2020-10-25",
+        "2022-11-01"
+      ]
+    },
+    {
+      "folder": "resourceconnector",
+      "projects": [
+        {
+          "dir": "specification/resourceconnector/resource-manager/Microsoft.ResourceConnector/ResourceConnector"
+        }
+      ],
+      "comparedVersions": [
+        "2022-10-27",
+        "2025-03-01-preview"
+      ]
+    },
+    {
+      "folder": "resourcegraph",
+      "projects": [
+        {
+          "dir": "specification/resourcegraph/resource-manager/Microsoft.ResourceGraph/ResourceGraph/GraphQueryApi"
+        },
+        {
+          "dir": "specification/resourcegraph/resource-manager/Microsoft.ResourceGraph/ResourceGraph/OnboardingApi"
+        },
+        {
+          "dir": "specification/resourcegraph/resource-manager/Microsoft.ResourceGraph/ResourceGraph/ResourceChanges"
+        },
+        {
+          "dir": "specification/resourcegraph/resource-manager/Microsoft.ResourceGraph/ResourceGraph/ResourceGraphApi"
+        },
+        {
+          "dir": "specification/resourcegraph/resource-manager/Microsoft.ResourceGraph/ResourceGraph/ResourceHistory"
+        }
+      ],
+      "comparedVersions": [
+        "2020-09-01-preview",
+        "2021-06-01-preview",
+        "2024-04-01",
+        "2026-05-01-preview"
+      ]
+    },
+    {
+      "folder": "resourcehealth",
+      "projects": [
+        {
+          "dir": "specification/resourcehealth/resource-manager/Microsoft.ResourceHealth/ResourceHealth"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01",
+        "2026-07-01"
+      ]
+    },
+    {
+      "folder": "resources_1",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Authorization/policy"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01",
+        "2025-11-01",
+        "2025-12-01-preview",
+        "2026-01-01-preview",
+        "2026-06-01",
+        "2026-07-01"
+      ]
+    },
+    {
+      "folder": "resources_11",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/resources"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-01"
+      ]
+    },
+    {
+      "folder": "resources_12",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/resourceValidator"
+        }
+      ],
+      "comparedVersions": [
+        "2022-06-01"
+      ]
+    },
+    {
+      "folder": "resources_14",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/subscriptions"
+        }
+      ],
+      "comparedVersions": [
+        "2022-12-01"
+      ]
+    },
+    {
+      "folder": "resources_4",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/bicep"
+        }
+      ],
+      "comparedVersions": [
+        "2023-11-01"
+      ]
+    },
+    {
+      "folder": "resources_6",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/databoundaries"
+        }
+      ],
+      "comparedVersions": [
+        "2024-08-01"
+      ]
+    },
+    {
+      "folder": "resources_7",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/deployments"
+        }
+      ],
+      "comparedVersions": [
+        "2025-04-01",
+        "2026-06-01"
+      ]
+    },
+    {
+      "folder": "resources_8",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/deploymentScripts"
+        }
+      ],
+      "comparedVersions": [
+        "2019-10-01-preview",
+        "2020-10-01",
+        "2023-08-01"
+      ]
+    },
+    {
+      "folder": "resources_9",
+      "projects": [
+        {
+          "dir": "specification/resources/resource-manager/Microsoft.Resources/deploymentStacks"
+        }
+      ],
+      "comparedVersions": [
+        "2022-08-01-preview",
+        "2024-03-01",
+        "2025-07-01"
+      ]
+    },
+    {
+      "folder": "saas",
+      "projects": [
+        {
+          "dir": "specification/saas/resource-manager/Microsoft.SaaS/Saas"
+        }
+      ],
+      "comparedVersions": [
+        "2026-04-01"
+      ]
+    },
+    {
+      "folder": "scvmm_0",
+      "projects": [
+        {
+          "dir": "specification/scvmm/resource-manager/Microsoft.ScVmm/ScVmm"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-07",
+        "2024-06-01",
+        "2025-03-13"
+      ]
+    },
+    {
+      "folder": "search",
+      "projects": [
+        {
+          "dir": "specification/search/resource-manager/Microsoft.Search/Search"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01",
+        "2026-03-01-preview",
+        "2026-09-01-preview",
+        "2026-11-01"
+      ]
+    },
+    {
+      "folder": "security",
+      "projects": [
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/AlertsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/AlertsSuppressionRulesAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/ApiCollectionsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/ApplicationsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/AssessmentAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/ATPSettingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/AutomationsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/BatchPricingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/ComplianceResultsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/DataScannersAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/DefenderForStorageAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/GovernanceAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/HealthReportsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/IoTSecurityAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/LegacySettingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/LocationsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/MdeOnboardingAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/OperationsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/PricingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/PrivateLinksAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/RegulatoryComplianceAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SecureScoreAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SecurityConnectorsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SecurityConnectorsDevOpsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SecurityOperatorsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SecuritySolutionsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SecurityStandardsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SensitivitySettingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/ServerVulnerabilityAssessmentsSettingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/ServiceEntitlementsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/ServiceEntitlementSettingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SettingsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SqlVulnerabilityAssessmentsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/StandardsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/SubAssessmentsAPI"
+        },
+        {
+          "dir": "specification/security/resource-manager/Microsoft.Security/Security/TasksAPI"
+        }
+      ],
+      "comparedVersions": [
+        "2015-06-01-preview",
+        "2017-08-01",
+        "2017-08-01-preview",
+        "2019-01-01",
+        "2019-01-01-preview",
+        "2019-08-01",
+        "2020-01-01",
+        "2021-08-01-preview",
+        "2021-10-01-preview",
+        "2022-01-01",
+        "2022-01-01-preview",
+        "2022-05-01",
+        "2022-07-01-preview",
+        "2023-01-01-preview",
+        "2023-02-15-preview",
+        "2023-05-01",
+        "2023-05-01-preview",
+        "2023-11-15",
+        "2023-12-01-preview",
+        "2024-01-01",
+        "2024-08-01",
+        "2024-08-01-preview",
+        "2025-05-04",
+        "2025-09-01-preview",
+        "2025-10-01-preview",
+        "2025-11-01-preview",
+        "2026-01-01",
+        "2026-01-01-preview",
+        "2026-03-01-preview",
+        "2026-04-01-preview",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-08-01-preview",
+        "2026-09-01",
+        "2026-09-01-preview",
+        "2026-09-16-preview"
+      ]
+    },
+    {
+      "folder": "securityinsights",
+      "projects": [
+        {
+          "dir": "specification/securityinsights/resource-manager/Microsoft.SecurityInsights/SecurityInsights"
+        }
+      ],
+      "comparedVersions": [
+        "2025-09-01",
+        "2025-10-01-preview"
+      ]
+    },
+    {
+      "folder": "serialconsole",
+      "projects": [
+        {
+          "dir": "specification/serialconsole/resource-manager/Microsoft.SerialConsole/SerialConsole"
+        }
+      ],
+      "comparedVersions": [
+        "2024-07-01"
+      ]
+    },
+    {
+      "folder": "servicebus",
+      "projects": [
+        {
+          "dir": "specification/servicebus/resource-manager/Microsoft.ServiceBus/ServiceBus"
+        }
+      ],
+      "comparedVersions": [
+        "2025-05-01-preview",
+        "2026-01-01",
+        "2026-07-01-preview"
+      ]
+    },
+    {
+      "folder": "servicefabric",
+      "projects": [
+        {
+          "dir": "specification/servicefabric/resource-manager/Microsoft.ServiceFabric/ServiceFabric"
+        }
+      ],
+      "comparedVersions": [
+        "2023-11-01-preview",
+        "2026-03-01-preview"
+      ]
+    },
+    {
+      "folder": "servicefabricmanagedclusters",
+      "projects": [
+        {
+          "dir": "specification/servicefabricmanagedclusters/resource-manager/Microsoft.ServiceFabric/ServiceFabricManagedClusters"
+        }
+      ],
+      "comparedVersions": [
+        "2024-11-01-preview",
+        "2025-03-01-preview",
+        "2025-06-01-preview",
+        "2025-10-01-preview",
+        "2026-02-01",
+        "2026-05-01-preview",
+        "2026-09-01-preview"
+      ]
+    },
+    {
+      "folder": "servicelinker_0",
+      "projects": [
+        {
+          "dir": "specification/servicelinker/resource-manager/Microsoft.ServiceLinker/ServiceLinker"
+        }
+      ],
+      "comparedVersions": [
+        "2024-07-01-preview"
+      ]
+    },
+    {
+      "folder": "servicenetworking",
+      "projects": [
+        {
+          "dir": "specification/servicenetworking/resource-manager/Microsoft.ServiceNetworking/ServiceNetworking"
+        }
+      ],
+      "comparedVersions": [
+        "2023-11-01",
+        "2024-05-01-preview",
+        "2025-01-01",
+        "2025-03-01-preview",
+        "2026-03-01"
+      ]
+    },
+    {
+      "folder": "signalr",
+      "projects": [
+        {
+          "dir": "specification/signalr/resource-manager/Microsoft.SignalRService/SignalRService"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-01-preview"
+      ]
+    },
+    {
+      "folder": "solutions_0",
+      "projects": [
+        {
+          "dir": "specification/solutions/resource-manager/Microsoft.Solutions/Solutions"
+        }
+      ],
+      "comparedVersions": [
+        "2023-12-01-preview"
+      ]
+    },
+    {
+      "folder": "sovereign_0",
+      "projects": [
+        {
+          "dir": "specification/sovereign/resource-manager/Microsoft.Sovereign/Sovereign"
+        }
+      ],
+      "comparedVersions": [
+        "2026-10-31-preview"
+      ]
+    },
+    {
+      "folder": "splitio",
+      "projects": [
+        {
+          "dir": "specification/splitio/SplitIO.Experimentation.Management"
+        }
+      ],
+      "comparedVersions": [
+        "2024-07-01-preview"
+      ]
+    },
+    {
+      "folder": "sql_1",
+      "projects": [
+        {
+          "dir": "specification/sql/resource-manager/Microsoft.Sql/SQL"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-01",
+        "2025-02-01-preview",
+        "2025-08-01-preview",
+        "2026-08-01-preview"
+      ]
+    },
+    {
+      "folder": "sqlvirtualmachine",
+      "projects": [
+        {
+          "dir": "specification/sqlvirtualmachine/resource-manager/Microsoft.SqlVirtualMachine/SqlVirtualMachine"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-01"
+      ]
+    },
+    {
+      "folder": "standbypool_0",
+      "projects": [
+        {
+          "dir": "specification/standbypool/resource-manager/Microsoft.StandbyPool/StandbyPool"
+        }
+      ],
+      "comparedVersions": [
+        "2023-12-01-preview",
+        "2024-03-01",
+        "2024-03-01-preview",
+        "2025-03-01",
+        "2025-10-01",
+        "2026-04-01"
+      ]
+    },
+    {
+      "folder": "storage_0",
+      "projects": [
+        {
+          "dir": "specification/storage/resource-manager/Microsoft.Storage/Storage"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01",
+        "2025-08-01",
+        "2026-04-01",
+        "2026-06-01",
+        "2026-09-01"
+      ]
+    },
+    {
+      "folder": "storageactions_0",
+      "projects": [
+        {
+          "dir": "specification/storageactions/resource-manager/Microsoft.StorageActions/StorageActions"
+        }
+      ],
+      "comparedVersions": [
+        "2023-01-01",
+        "2026-03-01"
+      ]
+    },
+    {
+      "folder": "storagecache",
+      "projects": [
+        {
+          "dir": "specification/storagecache/resource-manager/Microsoft.StorageCache/StorageCache"
+        }
+      ],
+      "comparedVersions": [
+        "2026-01-01",
+        "2026-08-01"
+      ]
+    },
+    {
+      "folder": "storagediscovery_0",
+      "projects": [
+        {
+          "dir": "specification/storagediscovery/resource-manager/Microsoft.StorageDiscovery/StorageDiscovery"
+        }
+      ],
+      "comparedVersions": [
+        "2025-06-01-preview",
+        "2025-09-01",
+        "2026-10-01-preview"
+      ]
+    },
+    {
+      "folder": "storagemover_0",
+      "projects": [
+        {
+          "dir": "specification/storagemover/resource-manager/Microsoft.StorageMover/StorageMover"
+        }
+      ],
+      "comparedVersions": [
+        "2024-07-01",
+        "2025-07-01",
+        "2025-08-01",
+        "2025-12-01",
+        "2026-05-01"
+      ]
+    },
+    {
+      "folder": "storagesync",
+      "projects": [
+        {
+          "dir": "specification/storagesync/resource-manager/Microsoft.StorageSync/StorageSync"
+        }
+      ],
+      "comparedVersions": [
+        "2022-09-01",
+        "2025-12-01"
+      ]
+    },
+    {
+      "folder": "subscription",
+      "projects": [
+        {
+          "dir": "specification/subscription/resource-manager/Microsoft.Subscription/Subscription"
+        }
+      ],
+      "comparedVersions": [
+        "2025-11-01-preview"
+      ]
+    },
+    {
+      "folder": "support",
+      "projects": [
+        {
+          "dir": "specification/support/resource-manager/Microsoft.Support/Support"
+        }
+      ],
+      "comparedVersions": [
+        "2024-04-01",
+        "2025-06-01-preview"
+      ]
+    },
+    {
+      "folder": "terraform_0",
+      "projects": [
+        {
+          "dir": "specification/terraform/resource-manager/Microsoft.AzureTerraform/AzureTerraform"
+        }
+      ],
+      "comparedVersions": [
+        "2023-07-01-preview",
+        "2025-06-01-preview",
+        "2025-09-01-preview",
+        "2026-09-01-preview"
+      ]
+    },
+    {
+      "folder": "trafficmanager",
+      "projects": [
+        {
+          "dir": "specification/trafficmanager/resource-manager/Microsoft.Network/TrafficManager"
+        }
+      ],
+      "comparedVersions": [
+        "2022-04-01",
+        "2026-09-01"
+      ]
+    },
+    {
+      "folder": "verifiedid_0",
+      "projects": [
+        {
+          "dir": "specification/verifiedid/resource-manager/Microsoft.VerifiedId/VerifiedId"
+        }
+      ],
+      "comparedVersions": [
+        "2024-01-26-preview"
+      ]
+    },
+    {
+      "folder": "vmware",
+      "projects": [
+        {
+          "dir": "specification/vmware/resource-manager/Microsoft.AVS/AVS"
+        }
+      ],
+      "comparedVersions": [
+        "2023-09-01",
+        "2024-09-01",
+        "2025-09-01",
+        "2026-03-01"
+      ]
+    },
+    {
+      "folder": "web",
+      "projects": [
+        {
+          "dir": "specification/web/resource-manager/Microsoft.Web/AppService"
+        }
+      ],
+      "comparedVersions": [
+        "2025-03-01"
+      ]
+    },
+    {
+      "folder": "webpubsub",
+      "projects": [
+        {
+          "dir": "specification/webpubsub/resource-manager/Microsoft.SignalRService/SignalRService"
+        }
+      ],
+      "comparedVersions": [
+        "2025-01-01-preview",
+        "2025-08-01-preview",
+        "2025-12-01-preview"
+      ]
+    },
+    {
+      "folder": "widget_0",
+      "projects": [
+        {
+          "dir": "specification/widget/resource-manager/Microsoft.Widget/Widget"
+        }
+      ],
+      "comparedVersions": [
+        "2021-11-01",
+        "2024-10-01-preview"
+      ]
+    },
+    {
+      "folder": "workloads_1",
+      "projects": [
+        {
+          "dir": "specification/workloads/resource-manager/Microsoft.Workloads/monitors"
+        }
+      ],
+      "comparedVersions": [
+        "2023-12-01-preview",
+        "2024-02-01-preview"
+      ]
+    },
+    {
+      "folder": "workloads_2",
+      "projects": [
+        {
+          "dir": "specification/workloads/resource-manager/Microsoft.Workloads/SAPDiscoverySites"
+        }
+      ],
+      "comparedVersions": [
+        "2023-10-01-preview"
+      ]
+    },
+    {
+      "folder": "workloads_3",
+      "projects": [
+        {
+          "dir": "specification/workloads/resource-manager/Microsoft.Workloads/SAPVirtualInstance"
+        }
+      ],
+      "comparedVersions": [
+        "2024-09-01"
+      ]
+    }
+  ]
+}

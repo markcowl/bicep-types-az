@@ -46,10 +46,20 @@ model WidgetProperties {
   /** An inline empty object is any. */
   flags?: {};
 
+  /** A named empty model is any too. */
+  extra?: EmptySettings;
+
+  /** Number constraints are kept on floats, which are int in Bicep. */
+  @minValue(0)
+  @maxValue(1)
+  ratio?: float64;
+
   /** A duration encoded as seconds is an integer. */
   @encode(DurationKnownEncoding.seconds, int32)
   timeout?: duration;
 }
+
+model EmptySettings {}
 
 union PolicyOperationKind {
   "add",

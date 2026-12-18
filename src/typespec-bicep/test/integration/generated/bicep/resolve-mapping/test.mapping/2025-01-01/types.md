@@ -111,8 +111,10 @@
 ## WidgetProperties
 ### Properties
 * **expiresAt**: int: Unix timestamps are integers in Bicep.
+* **extra**: any: A named empty model is any too.
 * **flags**: any: An inline empty object is any.
 * **note**: string: Bicep types have no null.
+* **ratio**: int {minValue: 0, maxValue: 1}: Number constraints are kept on floats, which are int in Bicep.
 * **timeout**: int: A duration encoded as seconds is an integer.
 * **value**: string
 

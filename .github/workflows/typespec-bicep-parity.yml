@@ -1,0 +1,85 @@
+name: TypeSpec Bicep emitter parity
+
+# Emits Bicep types from every correlated TypeSpec project in azure-rest-api-specs and
+# semantically compares them with generated/. Fails when a folder gains a difference that
+# is not in the accepted baseline (src/generator/tsp-parity/baseline.json).
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/typespec-bicep/**
+      - src/generator/src/cmd/tsp-parity.ts
+      - src/generator/src/diff/**
+      - src/generator/tsp-parity/**
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        # pinned: the specs repo's locked TypeSpec versions (gating).
+        # next: the latest ARM and compiler dev builds (early warning, nightly only).
+        arm: ${{ github.event_name == 'schedule' && fromJSON('["pinned","next"]') || fromJSON('["pinned"]') }}
+    continue-on-error: ${{ matrix.arm == 'next' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Azure/azure-rest-api-specs
+          path: specs
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            specification/**/resource-manager/**
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      - name: Install spec TypeSpec dependencies
+        working-directory: specs
+        run: |
+          pm=$(node -p "require('./package.json').packageManager")
+          npx -y "$pm" install --frozen-lockfile
+          if [[ "${{ matrix.arm }}" == "next" ]]; then
+            npx -y "$pm" add -w @azure-tools/typespec-azure-resource-manager@next @typespec/compiler@next
+          fi
+
+      - name: Build the emitter
+        working-directory: src/typespec-bicep
+        run: |
+          npm ci
+          npm run build
+
+      - name: Run parity
+        working-directory: src/generator
+        run: |
+          npm ci --ignore-scripts
+          npm run --silent tsp-parity -- --specs-dir "$GITHUB_WORKSPACE/specs" \
+            --out-dir "$RUNNER_TEMP/parity" --baseline tsp-parity/baseline.json
+
+      - name: Summary
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/parity/regressions.md" ]]; then cat "$RUNNER_TEMP/parity/regressions.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [[ -f "$RUNNER_TEMP/parity/parity.md" ]]; then cat "$RUNNER_TEMP/parity/parity.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tsp-parity-${{ matrix.arm }}
+          path: ${{ runner.temp }}/parity/*.*

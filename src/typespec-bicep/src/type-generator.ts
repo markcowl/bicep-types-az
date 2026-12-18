@@ -311,7 +311,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       return factory.addIntegerType();
     }
 
-    if (baseType.kind === "Scalar" && isIntegerScalar(baseType)) {
+    if (baseType.kind === "Scalar" && (isIntegerScalar(baseType) || getScalarBaseKind(baseType) === "float")) {
       const { minValue, maxValue } = resolvePropertyNumericConstraints(program, prop, baseType);
       if (minValue !== undefined || maxValue !== undefined) {
         return factory.addIntegerType(minValue, maxValue);
@@ -384,8 +384,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       return ref;
     }
 
-    // An inline empty object is an untyped object in swagger, which autorest maps to any.
-    if (model.name === "" && model.properties.size === 0 && !model.indexer && !model.baseModel && getModel.properties.size === 0) {
+    // An empty model is an untyped object in swagger, which autorest maps to any.
+    if (model.properties.size === 0 && !model.indexer && !model.baseModel && getModel.properties.size === 0 && !getDiscriminator(program, model)) {
       return factory.addAnyType();
     }
 
@@ -448,7 +448,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       case "integer":
         return factory.addIntegerType(minValue, maxValue);
       case "float":
-        return factory.addIntegerType(); // Bicep doesn't have float; use int
+        return factory.addIntegerType(minValue, maxValue); // Bicep doesn't have float; use int
       case "null":
         return factory.addNullType();
       default:
