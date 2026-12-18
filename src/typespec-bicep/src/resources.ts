@@ -295,7 +295,7 @@ export function getProviderDefinitions(provider: Provider, context: ResolveOptio
           descriptor: { namespace, typeSegments, apiVersion, readableScopes, writableScopes, constantName },
           putModel: puts.length > 0 ? getRequestModel(puts[0]) : undefined,
           getModel,
-          nameProperty: resource.type.properties.get("name") ?? getModel?.properties.get("name"),
+          nameProperty: getNameParameter([...puts, ...reads]) ?? resource.type.properties.get("name") ?? getModel?.properties.get("name"),
           relaxNameConstraints: (options["relax-name-constraints"] ?? []).some((pattern) => matchesTypePattern(fullType, pattern)),
           path: puts[0]?.path ?? reads[0]?.path ?? path,
           source,
@@ -333,7 +333,8 @@ export function getProviderDefinitions(provider: Provider, context: ResolveOptio
     for (const resource of resources) {
       const lifecycle = resource.operations.lifecycle;
       [lifecycle.read, lifecycle.createOrUpdate, lifecycle.update, lifecycle.delete, lifecycle.checkExistence].forEach((operations) => operations?.forEach(cover));
-      resource.operations.actions.forEach(cover);
+      // A PUT written as an action (for example ActionSync with @put) is a resource for autorest, so leave it uncovered.
+      resource.operations.actions.filter((operation) => operation.httpOperation.verb !== "put").forEach(cover);
       resource.operations.lists.forEach(cover);
       resource.associatedOperations?.forEach(cover);
     }
@@ -401,7 +402,7 @@ export function getProviderDefinitions(provider: Provider, context: ResolveOptio
             },
             putModel,
             getModel,
-            nameProperty: (getModel ?? putModel)?.properties.get("name"),
+            nameProperty: getNameParameter(atPath) ?? (getModel ?? putModel)?.properties.get("name"),
             relaxNameConstraints: (options["relax-name-constraints"] ?? []).some((pattern) => matchesTypePattern(fullType, pattern)),
             path: route.path,
             source: fallback,
@@ -686,6 +687,24 @@ function parseResourcePath(
   const last = routing.at(-1)!;
   const constantName = isPathParameter(last) ? undefined : last;
   return { namespace: routing[0], typeSegments: expanded, parameterized: typeSegments.some(isPathParameter), constantName };
+}
+
+/** The path parameter that names the resource; autorest takes the name type from it rather than from the model. */
+function getNameParameter(operations: { path: string; httpOperation: HttpOperation }[]): ModelProperty | undefined {
+  for (const operation of operations) {
+    const last = operation.path.split("/").filter(Boolean).at(-1) ?? "";
+    if (!isPathParameter(last)) {
+      continue;
+    }
+    const parameterName = last.slice(1, -1);
+    const parameter = operation.httpOperation.parameters.parameters.find(
+      (candidate) => candidate.type === "path" && (candidate.name === parameterName || candidate.param.name === parameterName),
+    );
+    if (parameter) {
+      return parameter.param;
+    }
+  }
+  return undefined;
 }
 
 function getOperationKey(operation: { httpOperation: HttpOperation }): string {

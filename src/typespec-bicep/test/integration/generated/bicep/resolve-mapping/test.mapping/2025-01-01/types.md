@@ -6,11 +6,11 @@
 ### Properties
 * **apiVersion**: '2025-01-01' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly, DeployTimeConstant): The resource id
-* **location**: string (Required): The geo-location where the resource lives
+* **location**: string (ReadOnly): The geo-location where the resource lives
 * **name**: string {pattern: "^[a-zA-Z0-9-]{3,24}$"} (Required, DeployTimeConstant): The resource name
-* **properties**: [WidgetProperties](#widgetproperties): The resource-specific properties for this resource.
+* **properties**: [WidgetProperties](#widgetproperties) (ReadOnly): The resource-specific properties for this resource.
 * **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
-* **tags**: [Record](#record): Resource tags.
+* **tags**: [Record](#record) (ReadOnly): Resource tags.
 * **type**: 'Test.Mapping/gateways' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Test.Mapping/widgets@2025-01-01
@@ -25,6 +25,16 @@
 * **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
 * **tags**: [Record](#record): Resource tags.
 * **type**: 'Test.Mapping/widgets' (ReadOnly, DeployTimeConstant): The resource type
+
+## Resource Test.Mapping/widgets/policies@2025-01-01
+* **Readable Scope(s)**: None
+* **Writable Scope(s)**: ResourceGroup
+### Properties
+* **apiVersion**: '2025-01-01' (ReadOnly, DeployTimeConstant): The resource api version
+* **id**: string (ReadOnly, DeployTimeConstant): The resource id
+* **name**: 'add' | 'remove' (Required, DeployTimeConstant): The resource name
+* **properties**: [Secrets](#secrets)
+* **type**: 'Test.Mapping/widgets/policies' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Test.Mapping/widgets/settings@2025-01-01
 * **Readable Scope(s)**: ResourceGroup
@@ -44,7 +54,7 @@
 * **apiVersion**: '2025-01-01' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly, DeployTimeConstant): The resource id
 * **name**: string {pattern: "^[a-zA-Z0-9-]{3,24}$"} (Required, DeployTimeConstant): The resource name
-* **properties**: [WidgetProperties](#widgetproperties): The resource-specific properties for this resource.
+* **properties**: [WidgetProperties](#widgetproperties) (ReadOnly): The resource-specific properties for this resource.
 * **systemData**: [SystemData](#systemdata) (ReadOnly): Azure Resource Manager metadata containing createdBy and modifiedBy information.
 * **type**: 'Test.Mapping/widgets/usages' (ReadOnly, DeployTimeConstant): The resource type
 
@@ -89,5 +99,7 @@
 
 ## WidgetProperties
 ### Properties
+* **expiresAt**: int: Unix timestamps are integers in Bicep.
+* **note**: string: Bicep types have no null.
 * **value**: string
 

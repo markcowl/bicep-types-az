@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { Enum, getDiscriminatedUnionFromInheritance, getDiscriminator, getDoc, getFormat, getNamespaceFullName, getLifecycleVisibilityEnum, getMaxItems, getMaxLength,
+import { Enum, getDiscriminatedUnionFromInheritance, getDiscriminator, getDoc, getEncode, getFormat, getNamespaceFullName, getLifecycleVisibilityEnum, getMaxItems, getMaxLength,
   getMaxValue, getMinItems, getMinLength, getMinValue, getPattern, getVisibilityForClass, IntrinsicType, isSecret, Model, ModelProperty,
   NoTarget, Program, Scalar, Type, Union } from "@typespec/compiler";
 import { BicepType, DiscriminatedObjectType, ObjectTypeProperty, ObjectTypePropertyFlags, TypeBaseKind, TypeFactory, TypeReference } from "@azure/bicep-types";
@@ -181,7 +181,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
           continue; // Skip standard properties (id, name, type, apiVersion)
         }
 
-        const property = parseObjectProperty(putProp, getProp);
+        // Without a PUT the resource is read-only, so its top-level properties are too.
+        const property = parseObjectProperty(putModel ? putProp : undefined, putModel ? getProp : (getProp ?? putProp));
         if (property) {
           resourceProperties[propName] = property;
         }
@@ -300,6 +301,10 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       const getItemType = getType.kind === "Model" && isArrayModel(getType) ? getType.indexer?.value : undefined;
       const itemType = baseType.indexer?.value ? parseType(baseType.indexer.value, getItemType) : undefined;
       return factory.addArrayType(itemType ?? factory.addAnyType(), getMinItems(program, prop), getMaxItems(program, prop));
+    }
+
+    if (baseType.kind === "Scalar" && getEncode(program, prop)?.encoding === "unixTimestamp") {
+      return factory.addIntegerType();
     }
 
     if (baseType.kind === "Scalar" && isIntegerScalar(baseType)) {
@@ -467,6 +472,10 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     // Check if it's a string literal union (common for enums in TypeSpec)
     const memberTypes: TypeReference[] = [];
     for (const variant of variants) {
+      // Bicep types have no null; autorest drops x-nullable.
+      if (variant.type.kind === "Intrinsic" && variant.type.name === "null") {
+        continue;
+      }
       const parsed = parseType(variant.type);
       if (parsed !== undefined) {
         memberTypes.push(parsed);

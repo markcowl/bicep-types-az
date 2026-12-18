@@ -348,12 +348,14 @@ describe("resolveArmResources mapping and filter rules", () => {
 
     expect([...resources.keys()].sort()).toEqual([
       "Test.Mapping/gateways@2025-01-01",
+      "Test.Mapping/widgets/policies@2025-01-01",
       "Test.Mapping/widgets/settings@2025-01-01",
       "Test.Mapping/widgets/usages@2025-01-01",
       "Test.Mapping/widgets@2025-01-01",
     ]);
     expect(resources.get("Test.Mapping/widgets/usages@2025-01-01")).toMatchObject({ readableScopes: 8, writableScopes: 0 });
     expect(resources.get("Test.Mapping/gateways@2025-01-01")).toMatchObject({ readableScopes: 8, writableScopes: 0 });
+    expect(resources.get("Test.Mapping/widgets/policies@2025-01-01")).toMatchObject({ readableScopes: 0, writableScopes: 8 });
     expect(plan.entries.find((entry) => entry.type === "Test.Mapping/widgets/settings")?.name).toBe("default");
 
     expect(functions.sort()).toEqual([

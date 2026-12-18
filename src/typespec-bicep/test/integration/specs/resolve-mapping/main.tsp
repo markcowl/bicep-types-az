@@ -35,6 +35,23 @@ model Widget is TrackedResource<WidgetProperties> {
 
 model WidgetProperties {
   value?: string;
+
+  /** Unix timestamps are integers in Bicep. */
+  @encode(DateTimeKnownEncoding.unixTimestamp, int64)
+  expiresAt?: utcDateTime;
+
+  /** Bicep types have no null. */
+  note?: string | null;
+}
+
+union PolicyOperationKind {
+  "add",
+  "remove",
+}
+
+model PolicyParameters {
+  name?: string;
+  properties?: Secrets;
 }
 
 model Secrets {
@@ -170,4 +187,41 @@ interface GadgetActions {
     @path widgetName: string,
     @path gadgetName: string,
   ): ArmResponse<Secrets> | ErrorResponse;
+}
+
+alias PolicyParentParameters = {
+  ...ApiVersionParameter;
+  ...SubscriptionIdParameter;
+  ...ResourceGroupParameter;
+
+  @path
+  @segment("widgets")
+  widgetName: string;
+};
+
+alias PolicyParameter = {
+  /** The name type comes from this path parameter. */
+  @path
+  @segment("policies")
+  operationKind: PolicyOperationKind;
+};
+
+alias PolicyOps = Azure.ResourceManager.Legacy.RoutedOperations<
+  PolicyParentParameters,
+  PolicyParameter,
+  ResourceRoute = #{
+    route: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Test.Mapping/widgets/{widgetName}/policies/{operationKind}",
+  }
+>;
+
+/** A PUT written as an action (as in Microsoft.KeyVault vaults/accessPolicies) is a resource for autorest. */
+@armResourceOperations(#{ allowStaticRoutes: true })
+interface WidgetPolicies {
+  #suppress "@azure-tools/typespec-azure-resource-manager/arm-resource-operation-response" "PUT action coverage"
+  @put
+  updatePolicy is PolicyOps.ActionSync<
+    Widget,
+    Request = PolicyParameters,
+    Response = ArmResponse<PolicyParameters>
+  >;
 }

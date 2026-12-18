@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc -p .",
     "diff": "ts-node src/cmd/diff",
+    "tsp-parity": "ts-node src/cmd/tsp-parity",
     "generate": "ts-node src/cmd/generate",
     "test": "jest",
     "lint": "eslint src --ext ts",
