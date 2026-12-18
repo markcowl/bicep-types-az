@@ -57,7 +57,51 @@ model WidgetProperties {
   /** A duration encoded as seconds is an integer. */
   @encode(DurationKnownEncoding.seconds, int32)
   timeout?: duration;
+
+  /** Float bounds are rounded inward to integers. */
+  @minValue(0.1)
+  @maxValue(9.5)
+  weight?: float64;
+
+  /** base64 bytes are untyped; base64url bytes are a string. */
+  blob?: bytes;
+
+  @encode("base64url")
+  token?: bytes;
+
+  /** A nullable secret keeps its sensitivity. */
+  @secret
+  key?: string | null;
+
+  /** A union swagger cannot express as an enum is any. */
+  setting?: string | Record<unknown>;
+
+  /** A subtype referenced directly keeps the base discriminator type; it inherits additionalProperties. */
+  shape?: Circle;
 }
+
+@discriminator("kind")
+model Shape {
+  ...Record<unknown>;
+  kind: ShapeKind;
+}
+
+union ShapeKind {
+  string,
+  "circle",
+  "square",
+}
+
+model Circle extends Shape {
+  kind: "circle";
+  radius?: int32;
+}
+
+model Square extends Shape {
+  kind: "square";
+}
+
+model WidgetItems is Array<Secrets>;
 
 model EmptySettings {}
 
@@ -89,6 +133,12 @@ interface Widgets {
   /** The 'list' prefix is lower-cased. */
   @action("ListSecrets")
   listSecrets is ArmResourceActionSync<Widget, void, Secrets>;
+
+  /** A request body declared as `model X is Array<T>` is an array. */
+  addItems is ArmResourceActionSync<Widget, WidgetItems, Secrets>;
+
+  /** A long-running action with no response body returns its final result. */
+  refresh is ArmResourceActionAsync<Widget, void, Secrets>;
 
   /** A required query parameter Bicep cannot supply: skipped. */
   rotate is ArmResourceActionSync<

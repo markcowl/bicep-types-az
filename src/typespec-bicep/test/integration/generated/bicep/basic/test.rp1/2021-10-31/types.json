@@ -281,7 +281,7 @@
       },
       "binaryBuffer": {
         "type": {
-          "$ref": "#/2"
+          "$ref": "#/30"
         },
         "flags": 2,
         "description": "A binary buffer property"
@@ -295,7 +295,7 @@
       },
       "percentageProperty": {
         "type": {
-          "$ref": "#/30"
+          "$ref": "#/31"
         },
         "flags": 2,
         "description": "A percentage property"
@@ -434,6 +434,9 @@
     }
   },
   {
+    "$type": "AnyType"
+  },
+  {
     "$type": "IntegerType",
     "minValue": 0,
     "maxValue": 100
@@ -475,14 +478,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/32"
+          "$ref": "#/33"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/33"
+          "$ref": "#/34"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -510,7 +513,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/35"
+          "$ref": "#/36"
         },
         "flags": 2,
         "description": "The resource-specific properties for this resource."
@@ -523,7 +526,7 @@
     "properties": {
       "plan": {
         "type": {
-          "$ref": "#/36"
+          "$ref": "#/37"
         },
         "flags": 2,
         "description": "A plan property"
@@ -561,7 +564,7 @@
     "$type": "ResourceType",
     "name": "Test.Rp1/readOnlyTestType@2021-10-31",
     "body": {
-      "$ref": "#/34"
+      "$ref": "#/35"
     },
     "readableScopes": 8,
     "writableScopes": 0
@@ -594,14 +597,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/38"
+          "$ref": "#/39"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/39"
+          "$ref": "#/40"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -629,7 +632,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/41"
+          "$ref": "#/42"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -653,7 +656,7 @@
     "$type": "ResourceType",
     "name": "Test.Rp1/writeOnlyTestType@2021-10-31",
     "body": {
-      "$ref": "#/40"
+      "$ref": "#/41"
     },
     "readableScopes": 0,
     "writableScopes": 8
@@ -686,14 +689,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/43"
+          "$ref": "#/44"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/44"
+          "$ref": "#/45"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -721,7 +724,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/46"
+          "$ref": "#/47"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -745,7 +748,7 @@
     "$type": "ResourceType",
     "name": "Test.Rp1/tenantScopeType@2021-10-31",
     "body": {
-      "$ref": "#/45"
+      "$ref": "#/46"
     },
     "readableScopes": 1,
     "writableScopes": 1
@@ -778,14 +781,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/48"
+          "$ref": "#/49"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/49"
+          "$ref": "#/50"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -813,7 +816,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/51"
+          "$ref": "#/52"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -837,7 +840,7 @@
     "$type": "ResourceType",
     "name": "Test.Rp1/subscriptionScopeType@2021-10-31",
     "body": {
-      "$ref": "#/50"
+      "$ref": "#/51"
     },
     "readableScopes": 4,
     "writableScopes": 4
@@ -870,14 +873,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/53"
+          "$ref": "#/54"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/54"
+          "$ref": "#/55"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -905,7 +908,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/56"
+          "$ref": "#/57"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -934,13 +937,13 @@
     },
     "elements": {
       "inherited": {
-        "$ref": "#/57"
+        "$ref": "#/58"
       },
       "inline": {
-        "$ref": "#/60"
+        "$ref": "#/61"
       },
       "override": {
-        "$ref": "#/63"
+        "$ref": "#/64"
       }
     }
   },
@@ -950,7 +953,7 @@
     "properties": {
       "type": {
         "type": {
-          "$ref": "#/59"
+          "$ref": "#/60"
         },
         "flags": 1,
         "description": "The variant type"
@@ -985,7 +988,7 @@
     "properties": {
       "type": {
         "type": {
-          "$ref": "#/62"
+          "$ref": "#/63"
         },
         "flags": 1,
         "description": "The variant type"
@@ -1027,7 +1030,7 @@
     "properties": {
       "type": {
         "type": {
-          "$ref": "#/65"
+          "$ref": "#/66"
         },
         "flags": 1,
         "description": "The variant type"
@@ -1053,7 +1056,7 @@
     "$type": "ResourceType",
     "name": "Test.Rp1/discriminatedUnionTestType@2021-10-31",
     "body": {
-      "$ref": "#/55"
+      "$ref": "#/56"
     },
     "readableScopes": 8,
     "writableScopes": 8
@@ -1097,14 +1100,11 @@
     "resourceType": "Test.Rp1/testType1",
     "apiVersion": "2021-10-31",
     "output": {
-      "$ref": "#/68"
+      "$ref": "#/69"
     },
     "input": {
-      "$ref": "#/67"
+      "$ref": "#/68"
     }
-  },
-  {
-    "$type": "AnyType"
   },
   {
     "$type": "ResourceFunctionType",
@@ -1112,7 +1112,7 @@
     "resourceType": "Test.Rp1/testType1",
     "apiVersion": "2021-10-31",
     "output": {
-      "$ref": "#/70"
+      "$ref": "#/30"
     }
   },
   {
@@ -1121,10 +1121,10 @@
     "resourceType": "Test.Rp1",
     "apiVersion": "2021-10-31",
     "output": {
-      "$ref": "#/68"
+      "$ref": "#/69"
     },
     "input": {
-      "$ref": "#/67"
+      "$ref": "#/68"
     }
   }
 ]

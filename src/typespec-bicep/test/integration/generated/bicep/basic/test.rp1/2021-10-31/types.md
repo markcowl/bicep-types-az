@@ -183,7 +183,7 @@
 ### Properties
 * **base64EncodedBytes**: string (ReadOnly): Base64 encoded bytes
 * **basicString**: string: Description for a basic string property.
-* **binaryBuffer**: string (ReadOnly): A binary buffer property
+* **binaryBuffer**: any (ReadOnly): A binary buffer property
 * **emptyEnum**: string: Description for a empty enum property.
 * **encryptionProperties**: [EncryptionProperties](#encryptionproperties): TestType1 encryption properties
 * **intWithDefaultValue**: int: An integer with a default value

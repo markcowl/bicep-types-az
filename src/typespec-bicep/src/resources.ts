@@ -11,6 +11,7 @@ import {
   ResolvedResource,
 } from "@azure-tools/typespec-azure-resource-manager";
 import { Availability, getAvailabilityMap } from "@typespec/versioning";
+import { getLroMetadata } from "@azure-tools/typespec-azure-core";
 import type { HttpOperation } from "@typespec/http";
 import { BicepEmitterOptions, $lib } from "./lib.js";
 import type { RouteOperation } from "./http-operations.js";
@@ -509,7 +510,7 @@ export function getProviderDefinitions(provider: Provider, context: ResolveOptio
             writableScopes: getScopeFromPath(post.path),
           },
           requestType: getRequestType(post.httpOperation),
-          responseType: getResponseType(post.httpOperation),
+          responseType: getResponseType(post.httpOperation) ?? getLroFinalResult(program, post.httpOperation),
           path: post.path,
           source,
         });
@@ -766,6 +767,12 @@ function getRequestType(operation: HttpOperation): Type | undefined {
 function getRequestModel(operation: { httpOperation: HttpOperation }): Model | undefined {
   const body = operation.httpOperation.parameters.body?.type;
   return body?.kind === "Model" ? body : undefined;
+}
+
+/** A long-running action without a response body returns its final result (swagger final-state-schema). */
+function getLroFinalResult(program: Program, operation: HttpOperation): Type | undefined {
+  const finalResult = getLroMetadata(program, operation.operation)?.finalResult;
+  return finalResult && finalResult !== "void" ? finalResult : undefined;
 }
 
 function getResponseModel(operation: { httpOperation: HttpOperation }): Model | undefined {

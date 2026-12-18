@@ -360,7 +360,9 @@ describe("resolveArmResources mapping and filter rules", () => {
 
     expect(functions.sort()).toEqual([
       "Test.Mapping/widgets/gadgets:reset",
+      "Test.Mapping/widgets:addItems",
       "Test.Mapping/widgets:listSecrets",
+      "Test.Mapping/widgets:refresh",
       "Test.Mapping/widgets:start",
       "Test.Mapping:checkNameAvailability",
     ]);
