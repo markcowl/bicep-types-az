@@ -60,6 +60,11 @@ export function getActionTypeSegmentsFromPath(path: string): string[] {
   return parentPath.filter((_, index) => index % 2 === 0);
 }
 
+export function getActionNameFromPath(path: string): string | undefined {
+  const actionName = path.split("/").filter(Boolean).at(-1);
+  return actionName?.startsWith("{") ? undefined : actionName;
+}
+
 /**
  * Determine scope from an HTTP path by analyzing the path prefix.
  */

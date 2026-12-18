@@ -7,8 +7,9 @@ import { getArmResource, getPublicResourceKind, getResourceOperation, resolveArm
   resolveResourceOperations, ArmResourceDetails, ResolvedResource,
   isSingletonResource, getSingletonResourceKey, getArmResourceOperationData } from "@azure-tools/typespec-azure-resource-manager";
 import { getHttpService, getHttpOperation, HttpOperation } from "@typespec/http";
+import { getActionDetails } from "@typespec/rest";
 import { BicepEmitterOptions, $lib } from "./lib.js";
-import { expandParameterizedSegments, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
+import { expandParameterizedSegments, getActionNameFromPath, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
   getScopeFromPath, getTypeSegmentsFromPath, isResourceInstancePath } from "./resource-helpers.js";
 
 /**
@@ -244,8 +245,10 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
       return;
     }
 
+    const operationName = getActionNameFromPath(operation.httpOperation.path)
+      ?? getActionDetails(program, operation.operation)?.name
+      ?? operation.name;
     const provider = getOrCreateProvider(providers, operationNamespace, apiVersion);
-    const operationName = operation.name;
     const typeSegments = getActionTypeSegmentsFromPath(operation.httpOperation.path);
     const resourceType = [operationNamespace, ...typeSegments].join("/");
 
@@ -511,8 +514,8 @@ function discoverResourceActions(resolved: ResolvedResource, provider: ProviderD
   for (const action of operations) {
     if (action.httpOperation.verb !== "post") continue;
 
-    const actionName = action.path.split("/").filter(Boolean).at(-1);
-    if (!actionName || actionName.startsWith("{")) continue;
+    const actionName = getActionNameFromPath(action.path);
+    if (!actionName) continue;
 
     const responseType = getOperationResponseType(action);
     const requestModel = getOperationRequestModel(action);

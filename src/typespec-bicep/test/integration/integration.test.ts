@@ -44,7 +44,8 @@ describe("API versioning", () => {
         expect(markdown).not.toContain(isCurrent ? "listOldKeys" : "listKeys");
         expect(markdown).toContain(`**${isCurrent ? "newKey" : "oldKey"}**: string`);
         expect(markdown).not.toContain(`**${isCurrent ? "oldKey" : "newKey"}**`);
-        expect(markdown.includes("checkNameAvailability")).toBe(isCurrent);
+        expect(markdown.includes(`## Function checkNameAvailability (Test.Versioning@${version})`)).toBe(isCurrent);
+        expect(markdown).not.toContain("checkNameAvailabilityForSubscription");
       }
     } finally {
       await rm(outputDir, { recursive: true, force: true });

@@ -86,7 +86,8 @@ interface OldAccounts {
 
 interface ProviderActions {
   @added(ApiVersions.current)
-  checkNameAvailability is ArmProviderActionSync<
+  @action("checkNameAvailability")
+  checkNameAvailabilityForSubscription is ArmProviderActionSync<
     Request = Keys,
     Response = Keys,
     Scope = SubscriptionActionScope,
