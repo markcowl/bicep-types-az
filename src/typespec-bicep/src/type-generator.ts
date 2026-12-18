@@ -9,6 +9,7 @@ import { isPathParam } from "@typespec/http";
 import { ProviderDefinition, ResourceDefinition, ResourceDescriptor } from "./resources.js";
 import { getFullyQualifiedType } from "./resource-helpers.js";
 import { $lib } from "./lib.js";
+import { extractLroStates } from "@azure-tools/typespec-azure-core";
 
 const uuidLength = 36;
 const uuidPattern = "^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$";
@@ -126,6 +127,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
   const modelNames = new Map<Model, string>();
   const usedModelNames = new Set<string>();
   let anonymousModelCount = 0;
+  const autorestOptions = program.compilerOptions.options?.["@azure-tools/typespec-autorest"] as Record<string, unknown> | undefined;
+  const useReadOnlyStatusSchema = autorestOptions?.["use-read-only-status-schema"] === true;
 
   function logWarning(message: string) {
     program.trace("typespec-bicep.warning", message);
@@ -335,7 +338,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
 
     // swagger format "byte" (base64) is untyped in autorest; only base64url is a string.
     if (baseType.kind === "Scalar" && isBytesScalar(baseType)) {
-      return isBase64Bytes(baseType, prop) ? factory.addAnyType() : factory.addStringType();
+      const sensitive = isSecret(program, prop) || isSecret(program, baseType) ? true : undefined;
+      return isBase64Bytes(baseType, prop) ? factory.addAnyType() : factory.addStringType(sensitive);
     }
 
     if (baseType.kind === "Scalar" && (isIntegerScalar(baseType) || getScalarBaseKind(baseType) === "float")) {
@@ -367,6 +371,10 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
 
   function isBase64Bytes(scalar: Scalar, prop?: ModelProperty): boolean {
     if (!isBytesScalar(scalar)) {
+      return false;
+    }
+    // typespec-autorest emits secret bytes as format "password", a string.
+    if ((prop && isSecret(program, prop)) || isSecret(program, scalar)) {
       return false;
     }
     const encoding = (prop && getEncode(program, prop)?.encoding) ?? getEncode(program, scalar)?.encoding;
@@ -646,7 +654,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     if (required && putProp) {
       flags |= ObjectTypePropertyFlags.Required;
     }
-    if (isReadOnlyCommonType(prop.type)) {
+    if (isReadOnlyCommonType(prop.type) || isReadOnlyStatusType(prop.type)) {
       flags |= ObjectTypePropertyFlags.ReadOnly;
     }
     if (!putProp) {
@@ -693,6 +701,18 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
       return false;
     }
     return READ_ONLY_COMMON_TYPES.has(type.name) && getNamespaceFullName(type.namespace).startsWith("Azure.ResourceManager");
+  }
+
+  /**
+   * With `use-read-only-status-schema`, typespec-autorest marks enums and unions holding LRO
+   * terminal states (Succeeded, Failed, ...) as readOnly schemas.
+   */
+  function isReadOnlyStatusType(type: Type): boolean {
+    if (!useReadOnlyStatusSchema || (type.kind !== "Enum" && type.kind !== "Union")) {
+      return false;
+    }
+    const [states] = extractLroStates(program, type);
+    return states !== undefined;
   }
 
   function getPropertyDescription(prop: ModelProperty): string | undefined {

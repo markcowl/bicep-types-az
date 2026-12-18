@@ -274,6 +274,13 @@
         },
         "flags": 0,
         "description": "A subtype referenced directly keeps the base discriminator type; it inherits additionalProperties."
+      },
+      "shapes": {
+        "type": {
+          "$ref": "#/33"
+        },
+        "flags": 0,
+        "description": "A discriminated base is a discriminated object whose elements omit base properties."
       }
     }
   },
@@ -341,6 +348,72 @@
     ]
   },
   {
+    "$type": "DiscriminatedObjectType",
+    "name": "Shape",
+    "discriminator": "kind",
+    "baseProperties": {},
+    "elements": {
+      "circle": {
+        "$ref": "#/27"
+      },
+      "square": {
+        "$ref": "#/30"
+      }
+    }
+  },
+  {
+    "$type": "ObjectType",
+    "name": "Circle",
+    "properties": {
+      "kind": {
+        "type": {
+          "$ref": "#/29"
+        },
+        "flags": 1
+      },
+      "radius": {
+        "type": {
+          "$ref": "#/17"
+        },
+        "flags": 0
+      }
+    }
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "circle"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "circle"
+  },
+  {
+    "$type": "ObjectType",
+    "name": "Square",
+    "properties": {
+      "kind": {
+        "type": {
+          "$ref": "#/32"
+        },
+        "flags": 1
+      }
+    }
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "square"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "square"
+  },
+  {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/26"
+    }
+  },
+  {
     "$type": "ResourceType",
     "name": "Test.Mapping/widgets/settings@2025-01-01",
     "body": {
@@ -374,21 +447,21 @@
       },
       "name": {
         "type": {
-          "$ref": "#/27"
+          "$ref": "#/35"
         },
         "flags": 9,
         "description": "The resource name"
       },
       "type": {
         "type": {
-          "$ref": "#/28"
+          "$ref": "#/36"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/29"
+          "$ref": "#/37"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -413,7 +486,7 @@
     "$type": "ResourceType",
     "name": "Test.Mapping/widgets/usages@2025-01-01",
     "body": {
-      "$ref": "#/30"
+      "$ref": "#/38"
     },
     "readableScopes": 8,
     "writableScopes": 0
@@ -439,21 +512,21 @@
       },
       "name": {
         "type": {
-          "$ref": "#/27"
+          "$ref": "#/35"
         },
         "flags": 9,
         "description": "The resource name"
       },
       "type": {
         "type": {
-          "$ref": "#/32"
+          "$ref": "#/40"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/33"
+          "$ref": "#/41"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -467,7 +540,7 @@
       },
       "tags": {
         "type": {
-          "$ref": "#/35"
+          "$ref": "#/43"
         },
         "flags": 2,
         "description": "Resource tags."
@@ -500,7 +573,7 @@
     "$type": "ResourceType",
     "name": "Test.Mapping/gateways@2025-01-01",
     "body": {
-      "$ref": "#/34"
+      "$ref": "#/42"
     },
     "readableScopes": 8,
     "writableScopes": 0
@@ -526,21 +599,21 @@
       },
       "name": {
         "type": {
-          "$ref": "#/27"
+          "$ref": "#/35"
         },
         "flags": 9,
         "description": "The resource name"
       },
       "type": {
         "type": {
-          "$ref": "#/37"
+          "$ref": "#/45"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/38"
+          "$ref": "#/46"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -554,7 +627,7 @@
       },
       "tags": {
         "type": {
-          "$ref": "#/35"
+          "$ref": "#/43"
         },
         "flags": 0,
         "description": "Resource tags."
@@ -579,7 +652,7 @@
     "$type": "ResourceType",
     "name": "Test.Mapping/widgets@2025-01-01",
     "body": {
-      "$ref": "#/39"
+      "$ref": "#/47"
     },
     "readableScopes": 8,
     "writableScopes": 8
@@ -596,10 +669,10 @@
     "$type": "UnionType",
     "elements": [
       {
-        "$ref": "#/41"
+        "$ref": "#/49"
       },
       {
-        "$ref": "#/42"
+        "$ref": "#/50"
       }
     ]
   },
@@ -624,28 +697,28 @@
       },
       "name": {
         "type": {
-          "$ref": "#/43"
+          "$ref": "#/51"
         },
         "flags": 9,
         "description": "The resource name"
       },
       "type": {
         "type": {
-          "$ref": "#/44"
+          "$ref": "#/52"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/45"
+          "$ref": "#/53"
         },
         "flags": 10,
         "description": "The resource api version"
       },
       "properties": {
         "type": {
-          "$ref": "#/47"
+          "$ref": "#/55"
         },
         "flags": 0
       }
@@ -663,7 +736,7 @@
       },
       "widget": {
         "type": {
-          "$ref": "#/48"
+          "$ref": "#/56"
         },
         "flags": 0,
         "description": "A nested resource's name is a read-only string without constraints."
@@ -704,7 +777,7 @@
       },
       "tags": {
         "type": {
-          "$ref": "#/35"
+          "$ref": "#/43"
         },
         "flags": 0,
         "description": "Resource tags."
@@ -729,7 +802,7 @@
     "$type": "ResourceType",
     "name": "Test.Mapping/widgets/policies@2025-01-01",
     "body": {
-      "$ref": "#/46"
+      "$ref": "#/54"
     },
     "readableScopes": 0,
     "writableScopes": 8
@@ -749,13 +822,13 @@
     "resourceType": "Test.Mapping/widgets",
     "apiVersion": "2025-01-01",
     "output": {
-      "$ref": "#/47"
+      "$ref": "#/55"
     }
   },
   {
     "$type": "ArrayType",
     "itemType": {
-      "$ref": "#/47"
+      "$ref": "#/55"
     }
   },
   {
@@ -764,10 +837,10 @@
     "resourceType": "Test.Mapping/widgets",
     "apiVersion": "2025-01-01",
     "output": {
-      "$ref": "#/47"
+      "$ref": "#/55"
     },
     "input": {
-      "$ref": "#/52"
+      "$ref": "#/60"
     }
   },
   {
@@ -776,7 +849,7 @@
     "resourceType": "Test.Mapping/widgets",
     "apiVersion": "2025-01-01",
     "output": {
-      "$ref": "#/47"
+      "$ref": "#/55"
     }
   },
   {
@@ -785,10 +858,10 @@
     "resourceType": "Test.Mapping",
     "apiVersion": "2025-01-01",
     "output": {
-      "$ref": "#/47"
+      "$ref": "#/55"
     },
     "input": {
-      "$ref": "#/47"
+      "$ref": "#/55"
     }
   },
   {
@@ -797,7 +870,7 @@
     "resourceType": "Test.Mapping/widgets/gadgets",
     "apiVersion": "2025-01-01",
     "output": {
-      "$ref": "#/47"
+      "$ref": "#/55"
     }
   }
 ]

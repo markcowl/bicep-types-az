@@ -107,6 +107,21 @@
 * **secret**: string
 * **widget**: [Widget](#widget): A nested resource's name is a read-only string without constraints.
 
+## Shape
+* **Discriminator**: kind
+
+### Base Properties
+
+### Circle
+#### Properties
+* **kind**: 'circle' (Required)
+* **radius**: int
+
+### Square
+#### Properties
+* **kind**: 'square' (Required)
+
+
 ## SystemData
 ### Properties
 * **createdAt**: string: The timestamp of resource creation (UTC).
@@ -137,6 +152,7 @@
 * **ratio**: int {minValue: 0, maxValue: 1}: Number constraints are kept on floats, which are int in Bicep.
 * **setting**: any: A union swagger cannot express as an enum is any.
 * **shape**: [Circle](#circle): A subtype referenced directly keeps the base discriminator type; it inherits additionalProperties.
+* **shapes**: [Shape](#shape)[]: A discriminated base is a discriminated object whose elements omit base properties.
 * **timeout**: int: A duration encoded as seconds is an integer.
 * **token**: string
 * **value**: string

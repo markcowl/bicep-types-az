@@ -78,6 +78,9 @@ model WidgetProperties {
 
   /** A subtype referenced directly keeps the base discriminator type; it inherits additionalProperties. */
   shape?: Circle;
+
+  /** A discriminated base is a discriminated object whose elements omit base properties. */
+  shapes?: Shape[];
 }
 
 @discriminator("kind")
