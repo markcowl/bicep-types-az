@@ -104,7 +104,22 @@ model ConstrainedProperties {
   firstShared?: FirstModels.Shared;
   secondShared?: SecondModels.Shared;
   numericKind?: NumericKind;
+
+  @doc("A timestamp sent as Unix seconds.")
+  @encode("unixTimestamp", int32)
+  expiresOn?: utcDateTime;
+
+  @doc("A property with a different JSON wire name.")
+  @encodedName("application/json", "wire-name")
+  clientName?: string;
+
+  @doc("A named array model.")
+  certificates?: CertificateList;
 }
+
+@minItems(0)
+@maxItems(10)
+model CertificateList is bytes[];
 
 @discriminator("kind")
 model PolymorphicBase {

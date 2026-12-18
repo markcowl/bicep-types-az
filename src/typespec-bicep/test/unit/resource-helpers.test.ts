@@ -2,17 +2,19 @@
 // Licensed under the MIT License.
 
 import { describe, expect, it } from "vitest";
-import { ScopeType } from "@azure/bicep-types";
+import { All, ScopeType } from "@azure/bicep-types";
 import type { Enum, Type } from "@typespec/compiler";
 import type { ArmResourceDetails } from "@azure-tools/typespec-azure-resource-manager";
 import type { ArmResourceKind } from "@azure-tools/typespec-azure-resource-manager";
 import {
   getActionTypeSegmentsFromPath,
   getDefaultScopeFromKind,
+  getExtensionResourceScopeFromPath,
   getFullyQualifiedType,
   getResolvedTypeSegments,
   getScopeFromPath,
   getTypeSegmentsFromPath,
+  isProviderActionPath,
   isResourceInstancePath,
   expandParameterizedSegments,
   extractEnumValues,
@@ -139,13 +141,31 @@ describe("expandParameterizedSegments", () => {
 describe("getScopeFromPath", () => {
   it.each([
     ["/providers/Microsoft.Management/managementGroups/{managementGroupId}/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId}", ScopeType.ManagementGroup],
+    ["/providers/Microsoft.Management/managementGroups/{managementGroupId}/providers/Test.Rp/widgets/{widget}/providers/Test.Ext/extensions/{extension}", ScopeType.Extension],
+    [
+      "/subscriptions/{subscriptionId}/resourcegroups/{resourceGroupName}/providers/{resourceProviderNamespace}" +
+        "/{parentResourceType}/{parentResource}/providers/Microsoft.SerialConsole/serialPorts/{serialPort}",
+      ScopeType.Extension,
+    ],
     ["/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Storage/storageAccounts/{accountName}", ScopeType.ResourceGroup],
     ["/subscriptions/{subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId}", ScopeType.Subscription],
     ["/providers/Microsoft.Authorization/roleDefinitions/{roleDefinitionId}", ScopeType.Tenant],
-    ["{scope}/providers/Microsoft.Authorization/roleAssignments/{roleAssignmentId}", ScopeType.Extension],
+    ["{scope}/providers/Microsoft.Authorization/roleAssignments/{roleAssignmentId}", All],
+    ["/{resourceUri}/providers/Microsoft.HybridConnectivity/endpoints/{endpointName}", All],
+    ["/{resourceUri}/providers/Microsoft.Rp/parents/{parent}/providers/Microsoft.Ext/children/{child}", ScopeType.Extension],
     ["/unexpected/path", ScopeType.ResourceGroup],
   ])("returns %s for %s", (path, expectedScope) => {
     expect(getScopeFromPath(path)).toBe(expectedScope);
+  });
+});
+
+describe("getExtensionResourceScopeFromPath", () => {
+  it.each([
+    ["/{scope}/providers/Microsoft.HybridContainerService/provisionedClusterInstances/default", All],
+    ["/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Ext/children/{child}", ScopeType.Extension],
+    ["/{resourceUri}/providers/Microsoft.Rp/parents/{parent}/providers/Microsoft.Ext/children/{child}", ScopeType.Extension],
+  ])("returns %s for %s", (path, expectedScope) => {
+    expect(getExtensionResourceScopeFromPath(path)).toBe(expectedScope);
   });
 });
 
@@ -174,6 +194,15 @@ describe("resource path helpers", () => {
     ["/invalid/path", []],
   ])("extracts action parent type segments from %s", (path, expectedSegments) => {
     expect(getActionTypeSegmentsFromPath(path)).toEqual(expectedSegments);
+  });
+
+  it.each([
+    ["/subscriptions/{subscriptionId}/providers/Microsoft.HybridCompute/validateLicense", true],
+    ["/providers/Microsoft.Fabric/checkNameAvailability", true],
+    ["/subscriptions/{subscriptionId}/providers/Microsoft.Fabric/locations/{location}/checkNameAvailability", false],
+    ["/subscriptions/{subscriptionId}/providers/Microsoft.Fabric/{resourceType}", false],
+  ])("identifies provider action paths: %s", (path, expected) => {
+    expect(isProviderActionPath(path)).toBe(expected);
   });
 
   it.each([

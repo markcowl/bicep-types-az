@@ -11,7 +11,7 @@ import { defaultLogger, isBaselineRecordEnabled, runTypeSpecEmitter, compareDire
 const outputBaseDir = path.resolve(`${__dirname}/generated`);
 
 // Add any new spec paths under ./specs to this list
-const specs = ["basic", "firewalls", "edge-cases", "separate-bodies"];
+const specs = ["basic", "firewalls", "edge-cases", "separate-bodies", "resource-routes"];
 
 describe("API versioning", () => {
   it("emits separate schemas for every version, applying versioned models and operations", async () => {
@@ -34,6 +34,7 @@ describe("API versioning", () => {
         expect(markdown).toContain(`Test.Versioning/accounts@${version}`);
         expect(markdown).toContain(`Test.Versioning/${isCurrent ? "newAccounts" : "oldAccounts"}@${version}`);
         expect(markdown).not.toContain(`Test.Versioning/${isCurrent ? "oldAccounts" : "newAccounts"}@${version}`);
+        expect(markdown.includes(`## Resource Test.Versioning/newAccounts/networkSecurityPerimeterConfigurations@${version}`)).toBe(isCurrent);
         expect(markdown).toContain(`**${isCurrent ? "newProperty" : "oldProperty"}**: string`);
         expect(markdown).not.toContain(`**${isCurrent ? "oldProperty" : "newProperty"}**`);
         expect(markdown).toContain(`**${isCurrent ? "newName" : "oldName"}**: string`);
@@ -44,7 +45,8 @@ describe("API versioning", () => {
         expect(markdown).not.toContain(isCurrent ? "listOldKeys" : "listKeys");
         expect(markdown).toContain(`**${isCurrent ? "newKey" : "oldKey"}**: string`);
         expect(markdown).not.toContain(`**${isCurrent ? "oldKey" : "newKey"}**`);
-        expect(markdown.includes("checkNameAvailability")).toBe(isCurrent);
+        expect(markdown.includes(`## Function checkNameAvailability (Test.Versioning@${version})`)).toBe(isCurrent);
+        expect(markdown).not.toContain("checkNameAvailabilityForSubscription");
       }
     } finally {
       await rm(outputDir, { recursive: true, force: true });
@@ -308,7 +310,10 @@ describe("output structure tests", () => {
 
     expect(typesMd).toContain("## Resource Test.EdgeCases/parents/customRouteResources@2024-01-01");
     expect(typesMd).toContain("## Resource Test.EdgeCases/alternateParents/customRouteResources@2024-01-01");
-    expect(typesMd).toMatch(/## Resource Test\.EdgeCases\/extensionTestResources@2024-01-01\n\* \*\*Readable Scope\(s\)\*\*: Extension\n\* \*\*Writable Scope\(s\)\*\*: Extension/);
+    const allScopes = "Tenant, ManagementGroup, Subscription, ResourceGroup, Extension";
+    expect(typesMd).toContain(
+      `## Resource Test.EdgeCases/extensionTestResources@2024-01-01\n* **Readable Scope(s)**: ${allScopes}\n* **Writable Scope(s)**: ${allScopes}`,
+    );
     expect(typesMd).toContain("**kind**: 'first-value' (Required)");
     expect(typesMd).toContain("**kind**: 'second-value' (Required)");
     expect(typesMd).toContain("**password**: string {sensitive}");
@@ -319,5 +324,35 @@ describe("output structure tests", () => {
     expect(typesMd).toContain("**numericKind**: int");
     expect(typesMd).toContain('A description containing an escaped "quoted value".');
     expect(typesMd).not.toContain('\\"quoted value\\"');
+    expect(typesMd).toContain("**expiresOn**: int: A timestamp sent as Unix seconds.");
+    expect(typesMd).toContain("**wire-name**: string");
+    expect(typesMd).not.toContain("**clientName**");
+    expect(typesMd).toContain("**certificates**: string[] {minLength: 0, maxLength: 10}");
+  });
+
+  it("should discover resources and actions on routes that don't map directly to a resource model", async () => {
+    const typesMdPath = path.join(outputBaseDir, "bicep/resource-routes/test.resourceroutes/2024-01-01/types.md");
+    const typesMd = await readFile(typesMdPath, "utf-8");
+
+    // Actions on a second interface with a different key name, child routes, nested paths, and the provider
+    expect(typesMd).toContain("## Function exportData (Test.ResourceRoutes/hubs@2024-01-01)");
+    expect(typesMd).toContain("## Function listKeys (Test.ResourceRoutes/hubs/hubKeys@2024-01-01)");
+    expect(typesMd).toContain("## Function testAll (Test.ResourceRoutes/hubs/routing@2024-01-01)");
+    expect(typesMd).toContain("## Function validateHub (Test.ResourceRoutes@2024-01-01)");
+
+    // Read-only nested instance route, named by its own path parameter
+    expect(typesMd).toContain(
+      "## Resource Test.ResourceRoutes/hubs/certificates/versions@2024-01-01\n* **Readable Scope(s)**: ResourceGroup\n* **Writable Scope(s)**: None",
+    );
+    expect(typesMd).toContain('**name**: string {pattern: "^[a-f0-9]{32}$"} (Required, DeployTimeConstant)');
+
+    // Write-only PUT route whose body isn't an ARM resource model
+    expect(typesMd).toContain("## Resource Test.ResourceRoutes/hubs/policies@2024-01-01\n* **Readable Scope(s)**: None\n* **Writable Scope(s)**: ResourceGroup");
+    expect(typesMd).toContain("**name**: 'add' | 'remove' | string (Required, DeployTimeConstant)");
+
+    // Same type from two models: scopes are merged and the more derived body is kept
+    expect(typesMd).toContain("## Resource Test.ResourceRoutes/locations/versions@2024-01-01\n* **Readable Scope(s)**: Tenant, Subscription");
+    expect(typesMd).toContain("[ExtensionVersionPropertiesV2](#extensionversionpropertiesv2)");
+    expect(typesMd).not.toContain("Skipping resource type");
   });
 });

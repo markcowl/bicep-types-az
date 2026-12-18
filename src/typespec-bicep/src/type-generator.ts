@@ -1,9 +1,9 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { Enum, getDiscriminatedUnionFromInheritance, getDiscriminator, getDoc, getFormat, getNamespaceFullName, getLifecycleVisibilityEnum, getMaxItems, getMaxLength,
-  getMaxValue, getMinItems, getMinLength, getMinValue, getPattern, getVisibilityForClass, IntrinsicType, isSecret, Model, ModelProperty,
-  NoTarget, Program, Scalar, Type, Union } from "@typespec/compiler";
+import { Enum, getDiscriminatedUnionFromInheritance, getDiscriminator, getDoc, getEncode, getFormat, getNamespaceFullName, getLifecycleVisibilityEnum, getMaxItems, getMaxLength,
+  getMaxValue, getMinItems, getMinLength, getMinValue, getPattern, getVisibilityForClass, IntrinsicType, isArrayModelType, isSecret, Model, ModelProperty,
+  NoTarget, Program, resolveEncodedName, Scalar, Type, Union } from "@typespec/compiler";
 import { BicepType, DiscriminatedObjectType, ObjectTypeProperty, ObjectTypePropertyFlags, TypeBaseKind, TypeFactory, TypeReference } from "@azure/bicep-types";
 import { ProviderDefinition, ResourceDefinition, ResourceDescriptor } from "./resources.js";
 import { getFullyQualifiedType } from "./resource-helpers.js";
@@ -197,13 +197,43 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
 
   // --- Resource processing ---
 
+  /**
+   * Merge definitions that share a type and constant name (e.g. the same type
+   * exposed at tenant and subscription scope by different models), combining
+   * their scopes. Mirrors AutoRest's handling; the first definition's body wins
+   * unless a later one's `properties` model extends it.
+   */
+  function collapseDefinitionScopes(definitions: ResourceDefinition[]): ResourceDefinition[] {
+    const definitionsByName = new Map<string, ResourceDefinition>();
+    for (const definition of definitions) {
+      const name = definition.descriptor.constantName ?? "";
+      const existing = definitionsByName.get(name);
+      if (!existing) {
+        definitionsByName.set(name, definition);
+        continue;
+      }
+
+      definitionsByName.set(name, {
+        ...(isMoreDerivedResource(definition, existing) ? definition : existing),
+        descriptor: {
+          ...existing.descriptor,
+          readableScopes: existing.descriptor.readableScopes | definition.descriptor.readableScopes,
+          writableScopes: existing.descriptor.writableScopes | definition.descriptor.writableScopes,
+        },
+      });
+    }
+
+    return [...definitionsByName.values()];
+  }
+
   function processResource(
     fullyQualifiedType: string,
-    definitions: ResourceDefinition[],
+    allDefinitions: ResourceDefinition[],
   ): {
     descriptor: ResourceDescriptor;
     bodyType: TypeReference;
   } | null {
+    const definitions = collapseDefinitionScopes(allDefinitions);
     if (definitions.length > 1) {
       // Multiple definitions for the same type — create discriminated type
       for (const def of definitions) {
@@ -315,7 +345,12 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     if (baseType.kind === "Model" && isArrayModel(baseType)) {
       const getItemType = getType.kind === "Model" && isArrayModel(getType) ? getType.indexer?.value : undefined;
       const itemType = baseType.indexer?.value ? parseType(baseType.indexer.value, getItemType) : undefined;
-      return factory.addArrayType(itemType ?? factory.addAnyType(), getMinItems(program, prop), getMaxItems(program, prop));
+      return factory.addArrayType(itemType ?? factory.addAnyType(), getMinItems(program, prop) ?? getMinItems(program, baseType), getMaxItems(program, prop) ?? getMaxItems(program, baseType));
+    }
+
+    const encodedType = parseEncodedWireType(getEncode(program, prop)?.type);
+    if (encodedType) {
+      return encodedType;
     }
 
     if (baseType.kind === "Scalar" && isIntegerScalar(baseType)) {
@@ -375,7 +410,7 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     if (isArrayModel(model)) {
       const elementType = model.indexer?.value;
       const itemType = elementType ? parseType(elementType, getModel.indexer?.value) : factory.addAnyType();
-      return factory.addArrayType(itemType ?? factory.addAnyType());
+      return factory.addArrayType(itemType ?? factory.addAnyType(), getMinItems(program, model), getMaxItems(program, model));
     }
 
     if (isRecordModel(model)) {
@@ -438,7 +473,20 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     return definition;
   }
 
+  /** Values such as `@encode("unixTimestamp", int32) utcDateTime` are sent as their non-string wire type. */
+  function parseEncodedWireType(wireType: Scalar | undefined): TypeReference | undefined {
+    if (!wireType || getScalarBaseKind(wireType) === "string") {
+      return undefined;
+    }
+    return parseScalarType(wireType);
+  }
+
   function parseScalarType(scalar: Scalar): TypeReference {
+    const encodedType = parseEncodedWireType(getEncode(program, scalar)?.type);
+    if (encodedType) {
+      return encodedType;
+    }
+
     const { sensitive, minLen, maxLen, pattern, minValue, maxValue } = resolveScalarConstraints(program, scalar);
 
     switch (getScalarBaseKind(scalar)) {
@@ -673,7 +721,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
   }
 
   function isArrayModel(model: Model): boolean {
-    return model.name === "Array" && model.indexer !== undefined;
+    // Also matches named arrays, e.g. `model Certificates is bytes[]`.
+    return isArrayModelType(model);
   }
 
   function isRecordModel(model: Model): boolean {
@@ -687,8 +736,8 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
     }
 
     // Include own properties
-    for (const [name, prop] of model.properties) {
-      yield [name, prop];
+    for (const prop of model.properties.values()) {
+      yield [resolveEncodedName(program, prop, "application/json"), prop];
     }
   }
 
@@ -703,4 +752,20 @@ export function generateTypes(program: Program, definition: ProviderDefinition):
   }
 
   return generate();
+}
+
+/** Whether `candidate`'s `properties` model extends (directly or indirectly) `other`'s. */
+function isMoreDerivedResource(candidate: ResourceDefinition, other: ResourceDefinition): boolean {
+  const candidateProperties = candidate.getModel?.properties.get("properties")?.type;
+  const otherProperties = other.getModel?.properties.get("properties")?.type;
+  if (candidateProperties?.kind !== "Model" || otherProperties?.kind !== "Model") {
+    return false;
+  }
+
+  for (let base = candidateProperties.baseModel; base; base = base.baseModel) {
+    if (base === otherProperties) {
+      return true;
+    }
+  }
+  return false;
 }

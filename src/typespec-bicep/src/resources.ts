@@ -1,15 +1,16 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { EmitContext, getNamespaceFullName, Model, ModelProperty, Namespace, navigateTypesInNamespace, Operation, Program, Type } from "@typespec/compiler";
+import { EmitContext, getNamespaceFullName, getProperty, Model, ModelProperty, Namespace, navigateTypesInNamespace, Operation, Program, Type } from "@typespec/compiler";
 import { ScopeType } from "@azure/bicep-types";
 import { getArmResource, getPublicResourceKind, getResourceOperation, resolveArmResourceOperations,
   resolveResourceOperations, ArmResourceDetails, ResolvedResource,
   isSingletonResource, getSingletonResourceKey, getArmResourceOperationData } from "@azure-tools/typespec-azure-resource-manager";
 import { getHttpService, getHttpOperation, HttpOperation } from "@typespec/http";
+import { getActionDetails } from "@typespec/rest";
 import { BicepEmitterOptions, $lib } from "./lib.js";
-import { expandParameterizedSegments, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getFullyQualifiedType, getResolvedTypeSegments,
-  getScopeFromPath, getTypeSegmentsFromPath, isResourceInstancePath } from "./resource-helpers.js";
+import { expandParameterizedSegments, getActionNameFromPath, getActionTypeSegmentsFromPath, getDefaultScopeFromKind, getExtensionResourceScopeFromPath,
+  getFullyQualifiedType, getResolvedTypeSegments, getScopeFromPath, getTypeSegmentsFromPath, isProviderActionPath, isResourceInstancePath } from "./resource-helpers.js";
 
 /**
  * Describes the scope path segments for an ARM resource type.
@@ -120,7 +121,7 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
       const resourceOperation = getResourceOperation(program, operation.operation);
       return resourceOperation ? [resourceOperation] : [];
     });
-  const { customResourceRoutes, httpResourceScopes, httpResourcePutModels } = getHttpResourceMetadata(httpService.operations);
+  const { customResourceRoutes, httpResourceScopes, httpResourcePutModels, httpPutRoutes } = getHttpResourceMetadata(httpService.operations);
 
   /** Discover a single ARM resource's type(s) and record them on its provider. */
   function processArmResource(armResource: (typeof armResources)[number]): void {
@@ -154,7 +155,12 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
     // lifecycle operation returns a different model (e.g. a "backups" or
     // "commands" sub-path read that returns an unrelated response type) —
     // those aren't real instances of this resource.
-    const resolvedMatches = resolvedResources.filter((r) => (r.type === model || r.resourceName === armResource.name) && resolvedRepresentsModel(r, armResource));
+    const candidateMatches = resolvedResources.filter((r) => r.type === model || r.resourceName === armResource.name);
+    const resolvedMatches = candidateMatches.filter((r) => resolvedRepresentsModel(r, armResource));
+    // Instance paths under a different collection whose own lifecycle read
+    // returns this model (e.g. "keys/{name}/versions/{version}" for a Key).
+    const nestedInstanceMatches = candidateMatches.filter((r) => !resolvedMatches.includes(r) && resolvedReadReturnsModel(r, model));
+    const unmatchedResolved = candidateMatches.filter((r) => !resolvedMatches.includes(r) && !nestedInstanceMatches.includes(r));
 
     // Determine scopes from operations and paths
     const { readableScopes, writableScopes } = getResourceScopesFromArm(program, armResource, resolvedMatches, httpResourceScopes);
@@ -177,7 +183,10 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
     // 1. Use resolved matches from ARM library
     // 2. Fall back to custom HTTP routes
     // 3. Fall back to collection name or empty
-    const resourcePaths = buildResourcePaths(resolvedMatches, routeMatches, armResource, readableScopes, writableScopes);
+    const resourcePaths = [
+      ...buildResourcePaths(resolvedMatches, routeMatches, armResource, readableScopes, writableScopes),
+      ...nestedInstanceMatches.map((resolved) => getNestedInstanceRoute(resolved, armResource)),
+    ];
     const seenResourcePaths = new Set<string>();
 
     for (const resourcePath of resourcePaths) {
@@ -195,6 +204,9 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
       for (const segments of expandedSegmentSets) {
         const fullyQualifiedType = `${namespace}/${segments.join("/")}`.toLowerCase();
         if (seenResourcePaths.has(fullyQualifiedType)) {
+          if (resourcePath.resolved) {
+            discoverResourceActions(resourcePath.resolved, provider, segments, processProviderOperation);
+          }
           continue;
         }
         seenResourcePaths.add(fullyQualifiedType);
@@ -212,18 +224,25 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
             writableScopes: resourcePath.writableScopes,
             constantName: singletonKey,
           },
-          putModel: getOperationRequestModel(resourcePath.resolved?.operations.lifecycle.createOrUpdate?.[0] ?? lifecycle.createOrUpdate)
+          putModel: getOperationRequestModel(resourcePath.resolved?.operations.lifecycle.createOrUpdate?.[0] ?? (resourcePath.ownLifecycleOnly ? undefined : lifecycle.createOrUpdate))
             ?? httpResourcePutModels.get(segments.join("/").toLowerCase())
             ?? model,
           getModel: model,
-          nameProperty: getResourceNameProperty(model),
+          nameProperty: resourcePath.nameProperty ?? getProperty(model, "name"),
         };
         provider.resourcesByType[fullyQualifiedType].push(definition);
 
         if (resourcePath.resolved) {
-          discoverResourceActions(resourcePath.resolved, provider, segments);
+          discoverResourceActions(resourcePath.resolved, provider, segments, processProviderOperation);
         }
       }
+    }
+
+    // Actions can also live on routes that don't represent this resource
+    // (e.g. a child "keys/{keyName}/listkeys" POST, or a subscription-level
+    // provider action); derive their types from the action path instead.
+    for (const resolved of unmatchedResolved) {
+      discoverResourceActions(resolved, provider, undefined, processProviderOperation);
     }
   }
 
@@ -244,8 +263,10 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
       return;
     }
 
+    const operationName = getActionNameFromPath(operation.httpOperation.path)
+      ?? getActionDetails(program, operation.operation)?.name
+      ?? operation.name;
     const provider = getOrCreateProvider(providers, operationNamespace, apiVersion);
-    const operationName = operation.name;
     const typeSegments = getActionTypeSegmentsFromPath(operation.httpOperation.path);
     const resourceType = [operationNamespace, ...typeSegments].join("/");
 
@@ -274,6 +295,32 @@ export function getProviderDefinitions(context: EmitContext<BicepEmitterOptions>
     processArmResource(armResource);
   }
 
+  // PUT instance routes whose bodies aren't ARM resource models (e.g. Key Vault's
+  // "vaults/{vaultName}/accessPolicies/{operationKind}") are still deployable.
+  for (const route of httpPutRoutes) {
+    const apiVersion = version ?? getApiVersion(route.operation.operation.namespace);
+    if (!apiVersion) continue;
+
+    const provider = getOrCreateProvider(providers, route.namespace, apiVersion);
+    const fullyQualifiedType = `${route.namespace}/${route.typeSegments.join("/")}`.toLowerCase();
+    const existingType = Object.keys(provider.resourcesByType).some((type) => type.toLowerCase() === fullyQualifiedType);
+    if (existingType) continue;
+
+    const readableScopes = httpResourceScopes.get(route.typeSegments.join("/").toLowerCase())?.readableScopes ?? ScopeType.None;
+    provider.resourcesByType[fullyQualifiedType] = [{
+      descriptor: {
+        namespace: route.namespace,
+        typeSegments: route.typeSegments,
+        apiVersion,
+        readableScopes,
+        writableScopes: route.writableScopes,
+      },
+      putModel: route.requestModel,
+      getModel: route.requestModel,
+      nameProperty: route.nameProperty,
+    }];
+  }
+
   for (const operation of providerOperations) {
     processProviderOperation(operation);
   }
@@ -286,6 +333,10 @@ interface ResourceRoute {
   readableScopes: ScopeType;
   writableScopes: ScopeType;
   resolved?: ResolvedResource;
+  /** Only use the resolved entry's own lifecycle operations (not the model's). */
+  ownLifecycleOnly?: boolean;
+  /** Overrides the model's name property (e.g. the instance path parameter). */
+  nameProperty?: ModelProperty;
 }
 
 interface ResourceScopes {
@@ -305,6 +356,38 @@ interface ResourceScopes {
 function resolvedRepresentsModel(resolved: ResolvedResource, armResource: ArmResourceDetails): boolean {
   const collectionName = armResource.collectionName;
   return collectionName !== undefined && resolved.resourceType.types.at(-1)?.toLowerCase() === collectionName.toLowerCase();
+}
+
+function resolvedReadReturnsModel(resolved: ResolvedResource, model: Model): boolean {
+  return isResourceInstancePath(resolved.resourceInstancePath)
+    && (resolved.operations.lifecycle.read ?? []).some((read) => read.path === resolved.resourceInstancePath && getOperationResponseType(read) === model);
+}
+
+/**
+ * Build a route for a nested instance path whose scopes come only from its own
+ * lifecycle operations, since it generally supports fewer operations than the
+ * resource's canonical path.
+ */
+function getNestedInstanceRoute(resolved: ResolvedResource, armResource: ArmResourceDetails): ResourceRoute {
+  const scope = armResource.kind === "Extension"
+    ? getExtensionResourceScopeFromPath(resolved.resourceInstancePath)
+    : getScopeFromPath(resolved.resourceInstancePath);
+  const lifecycle = resolved.operations.lifecycle;
+  const read = lifecycle.read?.find((operation) => operation.path === resolved.resourceInstancePath);
+  return {
+    typeSegments: [...resolved.resourceType.types],
+    readableScopes: lifecycle.read?.length ? scope : ScopeType.None,
+    writableScopes: lifecycle.createOrUpdate?.length || lifecycle.update?.length ? scope : ScopeType.None,
+    resolved,
+    ownLifecycleOnly: true,
+    nameProperty: read ? getInstanceNameParameter(read.httpOperation) : undefined,
+  };
+}
+
+/** Get the path parameter for the final `{name}` segment of an instance path. */
+function getInstanceNameParameter(operation: HttpOperation): ModelProperty | undefined {
+  const nameParameterName = operation.path.split("/").filter(Boolean).at(-1)?.replace(/^\{(.*)\}$/, "$1");
+  return operation.parameters.parameters.find((parameter) => parameter.type === "path" && parameter.name === nameParameterName)?.param;
 }
 
 /**
@@ -355,10 +438,12 @@ function getHttpResourceMetadata(operations: HttpOperation[]): {
   customResourceRoutes: Map<Model, ResourceRoute[]>;
   httpResourceScopes: Map<string, ResourceScopes>;
   httpResourcePutModels: Map<string, Model>;
+  httpPutRoutes: HttpPutRoute[];
 } {
   const customResourceRoutes = new Map<Model, ResourceRoute[]>();
   const httpResourceScopes = new Map<string, ResourceScopes>();
   const httpResourcePutModels = new Map<string, Model>();
+  const httpPutRoutes: HttpPutRoute[] = [];
   for (const operation of operations) {
     if (!isResourceInstancePath(operation.path)) {
       continue;
@@ -394,13 +479,49 @@ function getHttpResourceMetadata(operations: HttpOperation[]): {
         const requestModel = getOperationRequestModel({ httpOperation: operation });
         if (requestModel) {
           httpResourcePutModels.set(key, requestModel);
+          const putRoute = getHttpPutRoute(operation, typeSegments, scope, requestModel);
+          if (putRoute) {
+            httpPutRoutes.push(putRoute);
+          }
         }
       }
     }
     httpResourceScopes.set(key, scopes);
   }
 
-  return { customResourceRoutes, httpResourceScopes, httpResourcePutModels };
+  return { customResourceRoutes, httpResourceScopes, httpResourcePutModels, httpPutRoutes };
+}
+
+/** A PUT on a resource instance path, which may lack a corresponding ARM resource model. */
+interface HttpPutRoute {
+  operation: HttpOperation;
+  namespace: string;
+  typeSegments: string[];
+  writableScopes: ScopeType;
+  requestModel: Model;
+  nameProperty: ModelProperty;
+}
+
+function getHttpPutRoute(operation: HttpOperation, typeSegments: string[], scope: ScopeType, requestModel: Model): HttpPutRoute | undefined {
+  const segments = operation.path.split("/").filter(Boolean);
+  const providerIndexes = segments.flatMap((segment, index) => (segment.toLowerCase() === "providers" ? [index] : []));
+  if (providerIndexes.length !== 1 || typeSegments.some((segment) => segment.startsWith("{"))) {
+    return undefined;
+  }
+
+  const nameProperty = getInstanceNameParameter(operation);
+  if (!nameProperty) {
+    return undefined;
+  }
+
+  return {
+    operation,
+    namespace: segments[providerIndexes[0] + 1],
+    typeSegments,
+    writableScopes: scope,
+    requestModel,
+    nameProperty,
+  };
 }
 
 function* getResponseBodyModels(operation: HttpOperation): IterableIterator<Model> {
@@ -430,7 +551,9 @@ function getResourceScopesFromArm(
     let writableScopes = ScopeType.None;
 
     for (const resolved of resolvedMatches) {
-      const scope = armResource.kind === "Extension" ? ScopeType.Extension : getScopeFromPath(resolved.resourceInstancePath);
+      const scope = armResource.kind === "Extension"
+        ? getExtensionResourceScopeFromPath(resolved.resourceInstancePath)
+        : getScopeFromPath(resolved.resourceInstancePath);
       const ops = resolved.operations;
 
       // Check for read operations
@@ -503,23 +626,42 @@ function getArmOperationScope(
 }
 
 /**
- * Discover POST actions associated with a canonical resolved resource path.
+ * Discover POST actions associated with a resolved resource path. Action types
+ * are derived from the action path where possible (matching AutoRest), falling
+ * back to `typeSegments`. Actions directly under the provider namespace are
+ * forwarded to `onProviderOperation`.
  */
-function discoverResourceActions(resolved: ResolvedResource, provider: ProviderDefinition, typeSegments: string[]): void {
+function discoverResourceActions(
+  resolved: ResolvedResource,
+  provider: ProviderDefinition,
+  typeSegments: string[] | undefined,
+  onProviderOperation: (operation: ResolvedResource["operations"]["actions"][number]) => void,
+): void {
   const operations = [...resolved.operations.actions, ...resolved.operations.lists];
 
   for (const action of operations) {
     if (action.httpOperation.verb !== "post") continue;
 
-    const actionName = action.path.split("/").filter(Boolean).at(-1);
-    if (!actionName || actionName.startsWith("{")) continue;
+    const actionName = getActionNameFromPath(action.path);
+    if (!actionName) continue;
+
+    const pathTypeSegments = getActionTypeSegmentsFromPath(action.path);
+    const actionTypeSegments = pathTypeSegments.length > 0 && !pathTypeSegments.some((segment) => segment.startsWith("{"))
+      ? pathTypeSegments
+      : typeSegments;
+    if (!actionTypeSegments) {
+      if (isProviderActionPath(action.path)) {
+        onProviderOperation(action);
+      }
+      continue;
+    }
 
     const responseType = getOperationResponseType(action);
     const requestModel = getOperationRequestModel(action);
 
     const descriptor: ResourceDescriptor = {
       namespace: provider.namespace,
-      typeSegments,
+      typeSegments: actionTypeSegments,
       apiVersion: provider.apiVersion,
       readableScopes: getScopeFromPath(action.path),
       writableScopes: getScopeFromPath(action.path),
@@ -560,13 +702,6 @@ function getApiVersion(ns: Namespace | undefined): string | undefined {
   }
 
   return undefined;
-}
-
-/**
- * Get the 'name' property on a resource model.
- */
-function getResourceNameProperty(model: Model): ModelProperty | undefined {
-  return model.properties.get("name");
 }
 
 /**

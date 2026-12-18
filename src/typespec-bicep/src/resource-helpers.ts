@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { ScopeType } from "@azure/bicep-types";
+import { All as AllScopes, ScopeType } from "@azure/bicep-types";
 import type { ResourceDescriptor } from "./resources.js";
 import type { Enum, Type } from "@typespec/compiler";
 import type { ArmResourceDetails, ArmResourceKind } from "@azure-tools/typespec-azure-resource-manager";
@@ -60,12 +60,29 @@ export function getActionTypeSegmentsFromPath(path: string): string[] {
   return parentPath.filter((_, index) => index % 2 === 0);
 }
 
+/** Whether a path is an action directly under a provider namespace (".../providers/{ns}/{action}"). */
+export function isProviderActionPath(path: string): boolean {
+  const segments = path.split("/").filter(Boolean);
+  return segments.length >= 3 && segments.at(-3)?.toLowerCase() === "providers" && !segments.at(-1)?.startsWith("{");
+}
+
+export function getActionNameFromPath(path: string): string | undefined {
+  const actionName = path.split("/").filter(Boolean).at(-1);
+  return actionName?.startsWith("{") ? undefined : actionName;
+}
+
 /**
  * Determine scope from an HTTP path by analyzing the path prefix.
  */
 export function getScopeFromPath(path: string): ScopeType {
+  const managementGroupPrefix = /^\/providers\/Microsoft\.Management\/managementGroups\/[^/]+(?=\/|$)/i;
+  const resourcePath = path.replace(managementGroupPrefix, "");
+  if (/\/providers\/[^/]+(?:\/[^/]+\/[^/]+)+\/providers\//i.test(resourcePath)) {
+    return ScopeType.Extension;
+  }
+
   // Management group: /providers/Microsoft.Management/managementGroups/{mgId}/providers/...
-  if (path.match(/\/providers\/Microsoft\.Management\/managementGroups\//i)) {
+  if (managementGroupPrefix.test(path)) {
     return ScopeType.ManagementGroup;
   }
 
@@ -84,6 +101,11 @@ export function getScopeFromPath(path: string): ScopeType {
     return ScopeType.Tenant;
   }
 
+  // Unrestricted scope parameter: /{scope}/providers/... can target any scope (matches AutoRest).
+  if (path.match(/^\/?\{[^}/]+\}\/providers\//i)) {
+    return AllScopes;
+  }
+
   // Extension scope: {resourceUri}/providers/...
   if (path.match(/\{[^}]+\}\/providers\//i)) {
     return ScopeType.Extension;
@@ -97,6 +119,15 @@ export function getScopeFromPath(path: string): ScopeType {
  */
 export function getDefaultScopeFromKind(kind: ArmResourceKind | "legacy" | "legacy-extension"): ScopeType {
   return kind === "Extension" ? ScopeType.Extension : ScopeType.ResourceGroup;
+}
+
+/**
+ * Get the scope of an extension resource instance path. Paths with an unrestricted
+ * scope parameter keep all scopes; any other path is treated as an extension.
+ */
+export function getExtensionResourceScopeFromPath(path: string): ScopeType {
+  const scope = getScopeFromPath(path);
+  return scope === AllScopes ? scope : ScopeType.Extension;
 }
 
 /**

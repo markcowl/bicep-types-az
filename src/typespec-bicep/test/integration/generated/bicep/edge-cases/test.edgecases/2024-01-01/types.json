@@ -291,6 +291,27 @@
           "$ref": "#/33"
         },
         "flags": 0
+      },
+      "expiresOn": {
+        "type": {
+          "$ref": "#/33"
+        },
+        "flags": 0,
+        "description": "A timestamp sent as Unix seconds."
+      },
+      "wire-name": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 0,
+        "description": "A property with a different JSON wire name."
+      },
+      "certificates": {
+        "type": {
+          "$ref": "#/34"
+        },
+        "flags": 0,
+        "description": "A named array model."
       }
     }
   },
@@ -426,6 +447,14 @@
     "$type": "IntegerType"
   },
   {
+    "$type": "ArrayType",
+    "itemType": {
+      "$ref": "#/0"
+    },
+    "minLength": 0,
+    "maxLength": 10
+  },
+  {
     "$type": "ResourceType",
     "name": "Test.EdgeCases/constrainedResources@2024-01-01",
     "body": {
@@ -462,14 +491,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/35"
+          "$ref": "#/36"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/36"
+          "$ref": "#/37"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -483,7 +512,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/38"
+          "$ref": "#/39"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -506,10 +535,10 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/extensionTestResources@2024-01-01",
     "body": {
-      "$ref": "#/37"
+      "$ref": "#/38"
     },
-    "readableScopes": 16,
-    "writableScopes": 16
+    "readableScopes": 31,
+    "writableScopes": 31
   },
   {
     "$type": "StringLiteralType",
@@ -539,14 +568,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/40"
+          "$ref": "#/41"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/41"
+          "$ref": "#/42"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -574,7 +603,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/43"
+          "$ref": "#/44"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -598,7 +627,7 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/Namespaces@2024-01-01",
     "body": {
-      "$ref": "#/42"
+      "$ref": "#/43"
     },
     "readableScopes": 8,
     "writableScopes": 8
@@ -631,14 +660,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/45"
+          "$ref": "#/46"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/46"
+          "$ref": "#/47"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -652,7 +681,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/48"
+          "$ref": "#/49"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -665,7 +694,7 @@
     "properties": {
       "rights": {
         "type": {
-          "$ref": "#/49"
+          "$ref": "#/50"
         },
         "flags": 0,
         "description": "The rights associated with the rule."
@@ -682,7 +711,7 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/Namespaces/AuthorizationRules@2024-01-01",
     "body": {
-      "$ref": "#/47"
+      "$ref": "#/48"
     },
     "readableScopes": 8,
     "writableScopes": 8
@@ -715,14 +744,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/51"
+          "$ref": "#/52"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/52"
+          "$ref": "#/53"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -736,7 +765,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/54"
+          "$ref": "#/55"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -756,7 +785,7 @@
       },
       "requiredMembers": {
         "type": {
-          "$ref": "#/55"
+          "$ref": "#/56"
         },
         "flags": 2,
         "description": "Required members"
@@ -773,7 +802,7 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/Namespaces/privateLinkResources@2024-01-01",
     "body": {
-      "$ref": "#/53"
+      "$ref": "#/54"
     },
     "readableScopes": 8,
     "writableScopes": 0
@@ -806,14 +835,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/57"
+          "$ref": "#/58"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/58"
+          "$ref": "#/59"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -827,7 +856,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/60"
+          "$ref": "#/61"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -850,7 +879,7 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/parents/customRouteResources@2024-01-01",
     "body": {
-      "$ref": "#/59"
+      "$ref": "#/60"
     },
     "readableScopes": 8,
     "writableScopes": 0
@@ -883,14 +912,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/62"
+          "$ref": "#/63"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/63"
+          "$ref": "#/64"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -904,7 +933,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/60"
+          "$ref": "#/61"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -915,7 +944,7 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/alternateParents/customRouteResources@2024-01-01",
     "body": {
-      "$ref": "#/64"
+      "$ref": "#/65"
     },
     "readableScopes": 8,
     "writableScopes": 0
@@ -948,14 +977,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/66"
+          "$ref": "#/67"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/67"
+          "$ref": "#/68"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -969,7 +998,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/60"
+          "$ref": "#/61"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -980,7 +1009,7 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/Namespaces/First@2024-01-01",
     "body": {
-      "$ref": "#/68"
+      "$ref": "#/69"
     },
     "readableScopes": 8,
     "writableScopes": 8
@@ -1013,14 +1042,14 @@
       },
       "type": {
         "type": {
-          "$ref": "#/70"
+          "$ref": "#/71"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/71"
+          "$ref": "#/72"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -1034,7 +1063,7 @@
       },
       "properties": {
         "type": {
-          "$ref": "#/60"
+          "$ref": "#/61"
         },
         "flags": 0,
         "description": "The resource-specific properties for this resource."
@@ -1045,7 +1074,7 @@
     "$type": "ResourceType",
     "name": "Test.EdgeCases/Namespaces/Second@2024-01-01",
     "body": {
-      "$ref": "#/72"
+      "$ref": "#/73"
     },
     "readableScopes": 8,
     "writableScopes": 8
@@ -1056,7 +1085,7 @@
     "properties": {
       "keys": {
         "type": {
-          "$ref": "#/76"
+          "$ref": "#/77"
         },
         "flags": 0,
         "description": "The list of keys."
@@ -1093,7 +1122,7 @@
   {
     "$type": "ArrayType",
     "itemType": {
-      "$ref": "#/75"
+      "$ref": "#/76"
     }
   },
   {
@@ -1102,7 +1131,7 @@
     "resourceType": "Test.EdgeCases/Namespaces",
     "apiVersion": "2024-01-01",
     "output": {
-      "$ref": "#/74"
+      "$ref": "#/75"
     }
   },
   {
@@ -1114,10 +1143,10 @@
     "resourceType": "Test.EdgeCases/Namespaces",
     "apiVersion": "2024-01-01",
     "output": {
-      "$ref": "#/78"
+      "$ref": "#/79"
     },
     "input": {
-      "$ref": "#/75"
+      "$ref": "#/76"
     }
   }
 ]

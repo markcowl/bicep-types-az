@@ -25,8 +25,8 @@
 * **type**: 'Test.EdgeCases/constrainedResources' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Test.EdgeCases/extensionTestResources@2024-01-01
-* **Readable Scope(s)**: Extension
-* **Writable Scope(s)**: Extension
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: '2024-01-01' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly, DeployTimeConstant): The resource id
@@ -120,12 +120,14 @@
 
 ## ConstrainedProperties
 ### Properties
+* **certificates**: string[] {minLength: 0, maxLength: 10}: A named array model.
 * **constrainedAlias**: string {minLength: 2, maxLength: 32, pattern: "^[a-z]+$"}: A scalar alias with string constraints.
 * **constrainedItems**: string[] {minLength: 1, maxLength: 3}: An array with minItems and maxItems constraints.
 * **correlationId**: string {pattern: "^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"}: A property with only a pattern constraint.
 * **description**: string {maxLength: 256}: A property with only maxLength.
 * **displayName**: string {minLength: 3, maxLength: 63, pattern: "^[a-zA-Z][a-zA-Z0-9-]*$"}: A name with pattern, minLength, and maxLength constraints
 * **emptyPattern**: string: A property with an empty pattern, which should be excluded.
+* **expiresOn**: int: A timestamp sent as Unix seconds.
 * **firstShared**: [Shared](#shared)
 * **numericKind**: int
 * **password**: string {sensitive}: A sensitive value.
@@ -133,6 +135,7 @@
 * **quotedDescription**: string: A description containing an escaped "quoted value".
 * **requiredName**: string {minLength: 1}: A property with only minLength.
 * **secondShared**: [Test.EdgeCases.SecondModels.Shared](#testedgecasessecondmodelsshared)
+* **wire-name**: string: A property with a different JSON wire name.
 
 ## CustomRouteProperties
 ### Properties
